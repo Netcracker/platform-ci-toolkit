@@ -1,9 +1,0 @@
-name: platform-ci-toolkit
-version: 1.0.0
-
-targets:
-  - claude
-
-dependencies:
-  apm:
-    - path: ./agent-packages/openspec
