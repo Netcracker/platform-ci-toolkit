@@ -39,6 +39,19 @@ extending several `Netcracker/renovate-config` presets, but not the `apm` one.
 - **Extend the existing `renovate.json` with the `Netcracker/renovate-config:apm` preset** rather than adding
   a separate Renovate config file, so these dependencies are grouped and labeled consistently with how
   other Netcracker repos manage APM dependencies.
+- **Put the pins in `agent-packages/openspec/apm.yml`, not the repo-root `apm.yml`, and have the root depend
+  on it via a local `path:` dependency.** `apm`'s dependency resolver walks a dependency's own
+  `dependencies.apm` transitively (not its `devDependencies`), so any repo that depends on
+  `Netcracker/platform-ci-toolkit` as a whole would already inherit these 7 skills from a flat root
+  `apm.yml`. But a flat root manifest is an all-or-nothing unit: a consumer can only take the entire
+  `platform-ci-toolkit` repository, including whatever unrelated packages it accumulates later. Splitting
+  into `agent-packages/<name>/` (the same layout `ci-tools.git` and `qubership-ai-packages` already use for
+  their multi-package repos) lets a consumer instead depend on
+  `Netcracker/platform-ci-toolkit/agent-packages/openspec#<sha>` for just this one package, with the same
+  string-form, SHA+tag-comment, transitive-dependency mechanics - `agent-packages/openspec/apm.yml` is
+  itself a nested `APM_PACKAGE`, detected and resolved the same way whether reached directly or as a virtual
+  subpath. The local `path:` dependency from the root keeps this repo's own Claude Code session installing
+  the same skills it did before the split.
 
 ## Risks / Trade-offs
 

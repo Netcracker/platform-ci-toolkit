@@ -1,7 +1,13 @@
 lockfile_version: '1'
-generated_at: '2026-12-02T06:32:16.916051+00:00'
+generated_at: '2026-12-02T06:56:22.096408+00:00'
 apm_version: 0.28.0
 dependencies:
+- repo_url: _local/openspec
+  name: openspec
+  version: 1.0.0
+  package_type: apm_package
+  source: local
+  local_path: ./agent-packages/openspec
 - repo_url: fission-ai/openspec
   materialization_repo_url: Fission-AI/OpenSpec
   name: openspec-apply-change
@@ -11,6 +17,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-apply-change
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-apply-change
@@ -27,6 +35,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-archive-change
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-archive-change
@@ -43,6 +53,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-explore
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-explore
@@ -59,6 +71,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-propose
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-propose
@@ -75,6 +89,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-sync-specs
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-sync-specs
@@ -91,6 +107,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-update-change
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-update-change
@@ -107,6 +125,8 @@ dependencies:
   version: unknown
   virtual_path: skills/openspec-verify-change
   is_virtual: true
+  depth: 2
+  resolved_by: _local/openspec
   package_type: claude_skill
   deployed_files:
   - .claude/skills/openspec-verify-change

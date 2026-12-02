@@ -2,15 +2,18 @@
 
 ## 1. Declare the pinned skill dependencies
 
-- [x] 1.1 Add `apm.yml` with a `dependencies.apm` list of the 7 OpenSpec skills
+- [x] 1.1 Add `agent-packages/openspec/apm.yml` with a `dependencies.apm` list of the 7 OpenSpec skills
   (`openspec-propose`, `openspec-explore`, `openspec-apply-change`, `openspec-archive-change`,
   `openspec-update-change`, `openspec-verify-change`, `openspec-sync-specs`), each as
   `Fission-AI/OpenSpec/skills/<name>#<sha>  # <tag>` and verify the file has exactly 7 entries, each
   matching that string form (no object-form `git:`/`path:` entries).
+- [x] 1.2 Point the root `apm.yml` at that sub-package with `- path: ./agent-packages/openspec` and verify
+  the root manifest declares no other `dependencies.apm` entries.
 
 ## 2. Install and lock
 
-- [x] 2.1 Run `apm install` and verify it reports 7 installed dependencies with no errors.
+- [x] 2.1 Run `apm install` and verify it reports the local `agent-packages/openspec` dependency plus the 7
+  transitively-resolved OpenSpec skills, with no errors.
 - [x] 2.2 Verify `apm.lock.yaml` records a `resolved_commit` for each of the 7 skills and that
   `.claude/skills/<name>/SKILL.md` exists for each.
 
