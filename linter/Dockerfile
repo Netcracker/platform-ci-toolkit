@@ -91,6 +91,7 @@ COPY --from=skillcheck /usr/local/bin/skillcheck /usr/local/bin/skillcheck
 COPY --from=openapi2jsonschema /openapi2jsonschema /usr/bin/openapi2jsonschema
 COPY prechecks/base-linters /etc/platform-ci-toolkit/base-liners
 COPY super-linter.env /etc/platform-ci-toolkit/super-linter.env
+COPY --chmod=755 scripts/helm-lint.sh /usr/local/bin/helm-lint.sh
 COPY --chmod=755 run.sh /usr/local/bin/run.sh
 
 # The entry point runs the common linter wrapper. CI pipelines disable the

@@ -2,7 +2,7 @@
 
 ## Why
 
-The common linter image (Super-Linter + skillcheck) has no check for Helm charts. Super-Linter's own `VALIDATE_KUBERNETES_KUBECONFORM` cannot be used for this: it runs kubeconform directly against raw files, and a chart's `templates/*.yaml` still contains unrendered `{{ ... }}` Go-template syntax at that point, which breaks YAML parsing before kubeconform can even check a schema. Consumers (e.g. `cloud-backuper`) ship Helm charts and want `helm lint` plus real validation of the rendered manifests as part of `make lint`.
+The common linter image (Super-Linter + skillcheck) has no check for Helm charts. Super-Linter's own `VALIDATE_KUBERNETES_KUBECONFORM` cannot be used for this: it runs kubeconform directly against raw files, and a chart's `templates/*.yaml` still contains unrendered `{{ ... }}` Go-template syntax at that point, which breaks YAML parsing before kubeconform can even check a schema. Consumers ship Helm charts and want `helm lint` plus real validation of the rendered manifests as part of `make lint`.
 
 ## What Changes
 
