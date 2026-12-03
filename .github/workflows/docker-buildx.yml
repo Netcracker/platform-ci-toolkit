@@ -72,6 +72,8 @@ jobs:
       - name: Select components to build
         if: github.event_name != 'push' || github.event.deleted != true
         id: matrix
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/pull/6193
         uses: Netcracker/platform-ci-toolkit/.github/actions/select-build-components@7af9663ca0e30107a3358a2a169066c62b8aa5cf
         with:
           config-path: ${{ inputs.config-path }}
@@ -110,6 +112,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare image tags
         id: image
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/pull/6193
         uses: Netcracker/platform-ci-toolkit/.github/actions/prepare-image-tags@7af9663ca0e30107a3358a2a169066c62b8aa5cf
         with:
           image: ghcr.io/${{ github.repository_owner }}/${{ matrix.component.name }}
