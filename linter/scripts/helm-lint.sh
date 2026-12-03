@@ -126,7 +126,13 @@ for chart_dir in "${chart_dirs[@]}"; do
       continue
     fi
 
-    schema_location_args=(-schema-location default)
+    # Vendored locally instead of kubeconform's `-schema-location default`
+    # (an alias for fetching each schema over HTTPS from
+    # raw.githubusercontent.com/yannh/kubernetes-json-schema): networks that
+    # only allowlist specific registries silently drop that traffic, making
+    # kubeconform hang instead of failing fast. See
+    # /usr/share/kubernetes-json-schema in the image build.
+    schema_location_args=(-schema-location '/usr/share/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json')
     if [ -n "${schema_dir}" ]; then
       schema_location_args+=(-schema-location "${schema_dir}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json")
     fi

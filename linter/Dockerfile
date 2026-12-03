@@ -24,9 +24,31 @@ ARG GO_SHA256=ecbadb99091a3f46e31f5f934b068b1864eafa7995211b39eaddf76996045fe5
 ARG GOLANGCI_LINT_VERSION=2.15.0
 ARG GOLANGCI_LINT_SHA256=9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea
 
+# kubeconform's `-schema-location default` is not a local catalog - it is an
+# alias for fetching each schema over HTTPS from
+# raw.githubusercontent.com/yannh/kubernetes-json-schema. Networks that only
+# allowlist specific registries (as internal GitLab runners do for ghcr.io,
+# see linter/docs/usage.md) silently drop that traffic, so kubeconform hangs
+# instead of failing fast. Vendor the schema set this image's build host can
+# reach (GitHub Actions runners have open internet) so validation never
+# depends on reaching GitHub at lint time; see
+# openspec/changes/add-helm-precheck-image for the incident this fixes.
+ARG GIT_IMAGE=alpine/git@sha256:c026a003fc7b3cbbb0dd4ee9535a7883943af15328a5a65b3f4b0ae875e43936
+
 FROM ${SKILLCHECK_IMAGE} AS skillcheck
 
 FROM ${OPENAPI2JSONSCHEMA_IMAGE} AS openapi2jsonschema
+
+FROM ${GIT_IMAGE} AS k8s-schema
+# Sparse, shallow, blobless clone: only the one directory `-strict` mode
+# actually uses (kubeconform always resolves `default` to
+# master-standalone-strict since helm-lint.sh always passes -strict).
+RUN git clone --filter=blob:none --no-checkout --depth 1 \
+        https://github.com/yannh/kubernetes-json-schema.git /schema \
+    && cd /schema \
+    && git sparse-checkout init --cone \
+    && git sparse-checkout set master-standalone-strict \
+    && git checkout
 
 FROM ghcr.io/super-linter/super-linter:${SUPER_LINTER_VERSION}
 
@@ -89,6 +111,7 @@ RUN set -eux; \
 
 COPY --from=skillcheck /usr/local/bin/skillcheck /usr/local/bin/skillcheck
 COPY --from=openapi2jsonschema /openapi2jsonschema /usr/bin/openapi2jsonschema
+COPY --from=k8s-schema /schema/master-standalone-strict /usr/share/kubernetes-json-schema/master-standalone-strict
 COPY prechecks/base-linters /etc/platform-ci-toolkit/base-liners
 COPY super-linter.env /etc/platform-ci-toolkit/super-linter.env
 COPY --chmod=755 scripts/helm-lint.sh /usr/local/bin/helm-lint.sh

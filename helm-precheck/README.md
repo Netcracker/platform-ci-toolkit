@@ -19,11 +19,13 @@ Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `
 
 ## GitLab CI
 
+Internal GitLab CI runners cannot pull from `ghcr.io` directly; use the internal registry mirror, same as the `linter` image (see `linter/docs/usage.md`):
+
 ```yaml
 Helm Precheck:
   stage: linter
   image:
-    name: ghcr.io/netcracker/helm-precheck:latest
+    name: artifactorycn.netcracker.com:17152/netcracker/helm-precheck:latest
     # GitLab's docker executor runs `script` via its own shell inside the
     # container, so the image's own ENTRYPOINT (a one-shot check that would
     # otherwise exit immediately) must be disabled, same as the linter image.

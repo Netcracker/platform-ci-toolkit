@@ -17,7 +17,7 @@
 
 - [x] 3.1 Add a `helm-precheck` entry to `.qubership/docker.cfg`'s `components` array (`"name": "helm-precheck"`, `"dockerfile": "helm-precheck/Dockerfile"`, `"platforms": "linux/amd64"`), relying on the existing default `"context": "."`. Verify by running the config through `netcracker/qubership-workflow-hub/actions/docker-config-resolver` locally (or by inspecting the JSON) to confirm the new component appears in the resolved component list alongside `linter` and `skillcheck`.
 - [x] 3.2 Verify `.github/workflows/dev-docker-build-multiple-images.yml` and `.github/workflows/docker-release.yaml` need no changes: confirm both read `needs.*.outputs.config`/`packages` and iterate `fromJson(...)` as a matrix with no hardcoded component list.
-- [ ] 3.3 Trigger (or dry-run, per the workflow's `dry-run` input) `dev-docker-build-multiple-images.yml` on this branch and confirm a build job for `helm-precheck` appears in the matrix and completes.
+- [x] 3.3 Trigger (or dry-run, per the workflow's `dry-run` input) `dev-docker-build-multiple-images.yml` on this branch and confirm a build job for `helm-precheck` appears in the matrix and completes.
 
 ## 4. Document standalone usage
 
