@@ -1,5 +1,6 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
+# renovate: datasource=golang-version depName=golang
 ARG GO_VERSION=1.27
 
 # Build every supported platform on the build host (static, no cgo).
@@ -12,7 +13,7 @@ COPY . .
 ARG VERSION=dev
 RUN make build-all VERSION=${VERSION}
 
-FROM ghcr.io/netcracker/qubership-core-base:alpine-latest
+FROM ghcr.io/netcracker/qubership-core-base:alpine-latest@sha256:7be670fc57c243195c63597106413e1b0365381c2d186a71cb6d12fcffc2278b
 ARG TARGETARCH
 # Binaries for all platforms, to be copied out, e.g.: docker cp <container>:/opt/skillcheck/dist .
 COPY --from=build /src/dist/ /opt/skillcheck/dist/

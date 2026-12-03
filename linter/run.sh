@@ -137,6 +137,20 @@ run_skillcheck() {
   return $?
 }
 
+# run_helm_lint delegates to the shared helm-lint.sh (also used standalone by
+# the helm-precheck image) against /tmp/lint, the workspace path this image
+# resolves at startup (see the symlink block above).
+run_helm_lint() {
+  if [ ! -d /tmp/lint ]; then
+    echo "[platform-ci-toolkit] /tmp/lint not found; skipping helm-lint"
+    return 0
+  fi
+
+  set +e
+  /usr/local/bin/helm-lint.sh /tmp/lint
+  return $?
+}
+
 command="${1:-all}"
 
 case "$command" in
@@ -148,19 +162,25 @@ case "$command" in
     run_skillcheck
     exit $?
     ;;
+  helm-lint)
+    run_helm_lint
+    exit $?
+    ;;
   all)
     run_super_linter
     super_linter_exit=$?
     run_skillcheck
     skillcheck_exit=$?
-    if [ "$super_linter_exit" -ne 0 ] || [ "$skillcheck_exit" -ne 0 ]; then
+    run_helm_lint
+    helm_lint_exit=$?
+    if [ "$super_linter_exit" -ne 0 ] || [ "$skillcheck_exit" -ne 0 ] || [ "$helm_lint_exit" -ne 0 ]; then
       exit 1
     fi
     exit 0
     ;;
   *)
     echo "[platform-ci-toolkit] Unknown command: $command"
-    echo "[platform-ci-toolkit] Usage: run.sh [super-linter|skillcheck|all]"
+    echo "[platform-ci-toolkit] Usage: run.sh [super-linter|skillcheck|helm-lint|all]"
     exit 1
     ;;
 esac

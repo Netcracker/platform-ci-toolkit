@@ -18,4 +18,4 @@ permissions:
 jobs:
   check-license:
     name: "Check Go Modules Licenses"
-    uses: netcracker/qubership-workflow-hub/.github/workflows/go-check-license.yaml@288a6a0d9a78e80dfdefccab1be6497a39deb746 #v2.8.0
+    uses: netcracker/qubership-workflow-hub/.github/workflows/go-check-license.yaml@cf536587a99a23b3614aa4db4bdbf13cf36059b6 # v2.8.3
