@@ -72,7 +72,7 @@ jobs:
       - name: Select components to build
         if: github.event_name != 'push' || github.event.deleted != true
         id: matrix
-        uses: Netcracker/platform-ci-toolkit/.github/actions/select-build-components@docker-buildx-workflow
+        uses: Netcracker/platform-ci-toolkit/.github/actions/select-build-components@67e6ae79165360c42d7bfe04e94bead3623332e3 # docker-buildx-workflow
         with:
           config-path: ${{ inputs.config-path }}
           mode: ${{ env.ACT == 'true' && 'working-tree' || github.event_name == 'pull_request' && 'pull-request' || env.DEV_PUSH == 'true' && 'push' || env.SELECT_MAIN_PUSH == 'true' && 'push-range' || 'all' }}
@@ -110,7 +110,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare image tags
         id: image
-        uses: Netcracker/platform-ci-toolkit/.github/actions/prepare-image-tags@docker-buildx-workflow
+        uses: Netcracker/platform-ci-toolkit/.github/actions/prepare-image-tags@67e6ae79165360c42d7bfe04e94bead3623332e3 # docker-buildx-workflow
         with:
           image: ghcr.io/${{ github.repository_owner }}/${{ matrix.component.name }}
           tag: ${{ env.ACT == 'true' && 'local' || github.event.release.tag_name || github.head_ref || github.ref_name }}
