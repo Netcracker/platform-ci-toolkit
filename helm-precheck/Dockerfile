@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # Minimal standalone image for the Helm precheck (helm lint + helm template +
 # kubeconform, including per-chart CRD schema generation), usable directly in
