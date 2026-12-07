@@ -1,0 +1,50 @@
+# Helm Precheck
+
+A minimal, standalone image that runs the Helm chart precheck — `helm lint` followed by `helm template` + `kubeconform` (including per-chart CRD schema validation and `value-profiles/` support) — directly against a checked-out repository.
+
+## What it checks
+
+Every directory containing a `Chart.yaml` under the mounted/checked-out repository (vendored dependency charts under a parent chart's own `charts/` directory are skipped):
+
+- `helm lint`
+- `helm template`, once per `value-profiles/*.yaml`/`*.yml` file if present, otherwise once with default values
+- the rendered manifests validated with `kubeconform -strict`, including a JSON schema generated from each chart's own CRDs (`<chart>/crds/`)
+
+Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, `KUBECONFORM_EXTRA_ARGS`.
+
+## GitHub Actions
+
+The reusable `docker-buildx.yml` workflow runs this check automatically via the `.github/actions/helm-precheck` composite action. To run it directly in a job instead:
+
+```yaml
+jobs:
+  helm-precheck:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/netcracker/helm-precheck:latest
+      options: --entrypoint=""
+    steps:
+      - uses: actions/checkout@v4
+      - run: /usr/local/bin/helm-lint.sh "$GITHUB_WORKSPACE"
+```
+
+## GitLab CI
+
+```yaml
+Helm Precheck:
+  stage: linter
+  image:
+    name: ghcr.io/netcracker/helm-precheck:latest
+    # GitLab's docker executor runs `script` via its own shell inside the
+    # container, so the image's own ENTRYPOINT (a one-shot check that would
+    # otherwise exit immediately) must be disabled.
+    entrypoint: [""]
+  script:
+    - /usr/local/bin/helm-lint.sh "$CI_PROJECT_DIR"
+```
+
+## Local usage
+
+```sh
+docker run --rm -v "$(pwd):/workspace" -w /workspace ghcr.io/netcracker/helm-precheck:latest
+```

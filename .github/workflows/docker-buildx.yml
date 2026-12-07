@@ -69,6 +69,14 @@ jobs:
         with:
           fetch-depth: ${{ (github.event_name == 'pull_request' || env.DEV_PUSH == 'true' || env.SELECT_MAIN_PUSH == 'true') && '0' || '1' }}
           persist-credentials: ${{ env.SELECT_MAIN_PUSH == 'true' && env.ACT != 'true' }}
+      - name: Helm precheck
+        if: github.event_name != 'push' || github.event.deleted != true
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/pull/6193
+        # TODO: This SHA predates this action (it doesn't exist at that commit) - it's a
+        # placeholder copied from the sibling steps below. After this branch is merged to
+        # main, pin it to the resulting main commit, same as 3f43572 did for the other two.
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@7af9663ca0e30107a3358a2a169066c62b8aa5cf
       - name: Select components to build
         if: github.event_name != 'push' || github.event.deleted != true
         id: matrix
