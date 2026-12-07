@@ -13,7 +13,7 @@ COPY . .
 ARG VERSION=dev
 RUN make build-all VERSION=${VERSION}
 
-FROM ghcr.io/netcracker/qubership-core-base:alpine-latest@sha256:7be670fc57c243195c63597106413e1b0365381c2d186a71cb6d12fcffc2278b
+FROM ghcr.io/netcracker/qubership-core-base:alpine-latest@sha256:e8f95ea40d06ac086ab2e378d610ffd1e8df1c79bbd475af299800551de7a766
 ARG TARGETARCH
 # Binaries for all platforms, to be copied out, e.g.: docker cp <container>:/opt/skillcheck/dist .
 COPY --from=build /src/dist/ /opt/skillcheck/dist/
