@@ -4,7 +4,7 @@
 # kubeconform, including per-chart CRD schema generation), usable directly in
 # a GitLab CI `image:` or GitHub Actions `container:` job.
 
-ARG HELM_IMAGE=alpine/helm:4.3.0@sha256:377d0fc44fb5513cc6efd7b04e5a44d732fa82df2389aa03097f1aa0e103a731
+ARG HELM_IMAGE=alpine/helm:4.3.2@sha256:848e0fe16e2dfbc19af48a87c6e046f414b0fe5b61c7552f9070f80de896316b
 ARG KUBECONFORM_IMAGE=ghcr.io/yannh/kubeconform:v0.8.0@sha256:5103f6f5e89061728aad4ad5a250627dd0fc9b2a92eb876f3762677a4222f9e0
 
 # kubeconform's `-schema-location default` is not a local catalog - it is an
