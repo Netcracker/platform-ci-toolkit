@@ -18,9 +18,107 @@ set -euo pipefail
 # -ignore-missing-schemas stays on as a fallback for any other kind
 # kubeconform still doesn't know
 #
+# Every chart's templates, including its subcharts, are also checked for a Role or ClusterRole with * in apiGroups, resources or
+# verbs (see scan_rbac_wildcards); any such rule fails the precheck.
+#
 # Env knobs: HELM_LINT_EXTRA_ARGS, HELM_TEMPLATE_EXTRA_ARGS, KUBECONFORM_EXTRA_ARGS.
 
 scan_dir="${1:-.}"
+
+# Prints one line per * item in apiGroups/resources/verbs of a Role or
+# ClusterRole in a single template file (passed as `path` for the report).
+# Templates are read as text, before rendering, so a finding points at the
+# template line itself and the name is shown as written, e.g.
+# {{ .Values.SERVICE_NAME }}. Helm directive and comment lines are skipped;
+# block (- "*") and flow (["*"]) lists are both handled.
+# Kept to POSIX awk: the image runs BusyBox awk.
+# shellcheck disable=SC2016
+rbac_wildcard_awk='
+# Strips leading and trailing spaces.
+function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
+# Strips matching single or double quotes around a value.
+function unquote(s,    c) {
+  s = trim(s)
+  c = substr(s, 1, 1)
+  if (length(s) >= 2 && (c == "\"" || c == q) && substr(s, length(s), 1) == c)
+    s = substr(s, 2, length(s) - 2)
+  return s
+}
+# True if a flow list such as ["get", "*"] has a * item.
+function flow_has_wildcard(s,    parts, n, i) {
+  sub(/[ \t]+#.*$/, "", s)
+  if (s !~ /^\[.*\]$/) return 0
+  n = split(substr(s, 2, length(s) - 2), parts, ",")
+  for (i = 1; i <= n; i++) if (unquote(parts[i]) == "*") return 1
+  return 0
+}
+# Remembers a finding of the current document.
+function add(field, line) {
+  found++
+  f_line[found] = FNR; f_field[found] = field; f_content[found] = trim(line)
+}
+# End of a document: prints its findings if it is a Role or ClusterRole,
+# then resets the state for the next document.
+function flush(    i) {
+  if (kind == "Role" || kind == "ClusterRole")
+    for (i = 1; i <= found; i++)
+      printf "%s:%d: kind=%s name=%s field=%s line: %s\n", path, f_line[i], kind, (name == "" ? "<unknown>" : name), f_field[i], f_content[i]
+  found = 0; kind = ""; name = ""; in_meta = 0; meta_indent = -1; field = ""
+}
+BEGIN { q = sprintf("%c", 39); flush() }
+# Windows line endings.
+{ sub(/\r$/, "") }
+# A new YAML document starts.
+/^---/ { flush(); next }
+# Blank, comment and Helm directive ({{ ... }}) lines do not change the state.
+/^[ \t]*$/ || /^[ \t]*#/ || /^[ \t]*[{][{]/ { next }
+# A top-level key ends metadata.
+{ indent = match($0, /[^ ]/) - 1; if (indent == 0) in_meta = 0 }
+/^kind:/ { v = $0; sub(/^kind:/, "", v); sub(/[ \t]+#.*$/, "", v); kind = unquote(v); next }
+# Inside metadata, only its own name is taken (for the report).
+/^metadata:[ \t]*$/ { in_meta = 1; meta_indent = -1; next }
+in_meta {
+  if (meta_indent < 0) meta_indent = indent
+  if (indent == meta_indent && name == "" && $0 ~ /^[ \t]*name:/) {
+    v = $0; sub(/^[ \t]*name:/, "", v); name = unquote(v)
+  }
+  next
+}
+# apiGroups/resources/verbs: a flow list on the same line is checked here;
+# otherwise the field is remembered and its block items follow.
+/^[ \t]*(-[ \t]+)?(apiGroups|resources|verbs):/ {
+  v = $0; sub(/^[ \t]*(-[ \t]+)?/, "", v)
+  field = v; sub(/:.*/, "", field)
+  sub(/^[^:]*:/, "", v); v = trim(v)
+  if (v != "") { if (flow_has_wildcard(v)) add(field, $0); field = "" }
+  next
+}
+# A block item (- "*") of the remembered field.
+field != "" && /^[ \t]*-([ \t]|$)/ {
+  v = $0; sub(/^[ \t]*-/, "", v); sub(/[ \t]+#.*$/, "", v)
+  if (unquote(v) == "*") add(field, $0)
+  next
+}
+# Any other key ends the list.
+/^[ \t]*(-[ \t]+)?[^ \t:]+:/ { field = "" }
+END { flush() }
+'
+
+# scan_rbac_wildcards <dir> <display-prefix> runs the check above on every
+# template under <dir>: the chart's own templates/ and those of its subcharts
+# under charts/. Findings are printed with <display-prefix> in front of the
+# path relative to <dir>.
+scan_rbac_wildcards() {
+  local dir="$1" prefix="$2" file rel
+  # Every .yaml/.yml/.tpl file under <dir>; only those inside a templates/
+  # directory are checked.
+  while IFS= read -r file; do
+    rel="${file#"${dir}"/}"
+    case "/${rel}" in
+      */templates/*) awk -v path="${prefix}${rel}" "${rbac_wildcard_awk}" "${file}" ;;
+    esac
+  done < <(find -L "${dir}" -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.tpl' \) | sort)
+}
 
 if [ ! -d "${scan_dir}" ]; then
   echo "[platform-ci-toolkit] ${scan_dir} not found; skipping helm-lint"
@@ -45,6 +143,8 @@ printf '  %s\n' "${chart_dirs[@]}"
 
 rc=0
 chart_dir=""
+chart_prefix=""
+rbac_findings=""
 parent_dir=""
 grandparent_dir=""
 rendered_file=""
@@ -68,6 +168,22 @@ for chart_dir in "${chart_dirs[@]}"; do
   # shellcheck disable=SC2086
   if ! helm lint ${HELM_LINT_EXTRA_ARGS:-} "${chart_dir}"; then
     rc=1
+  fi
+
+  echo ""
+  echo "[platform-ci-toolkit] === RBAC wildcard check: ${chart_dir} ==="
+  # Findings show paths relative to the scanned directory, e.g.
+  # redis-operator/charts/helm/redis-operator/templates/role.yaml.
+  chart_prefix="${chart_dir#"${scan_dir}"}"
+  chart_prefix="${chart_prefix#/}"
+  rbac_findings="$(scan_rbac_wildcards "${chart_dir}" "${chart_prefix:+${chart_prefix}/}")"
+  # Any finding fails the precheck.
+  if [ -n "${rbac_findings}" ]; then
+    echo "[platform-ci-toolkit] Role/ClusterRole rules with * in apiGroups, resources or verbs; list the exact values instead:"
+    printf '%s\n' "${rbac_findings}" | sed 's/^/  /'
+    rc=1
+  else
+    echo "[platform-ci-toolkit] No wildcards in Roles/ClusterRoles"
   fi
 
   # Generate a JSON schema for each CRD this chart ships under crds/.
