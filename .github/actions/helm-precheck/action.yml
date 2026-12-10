@@ -4,15 +4,30 @@ inputs:
   image:
     description: Full helm-precheck image reference, including tag.
     default: ghcr.io/netcracker/helm-precheck:main
+  helm-lint-extra-args:
+    description: Extra arguments forwarded to `helm lint` (HELM_LINT_EXTRA_ARGS).
+    default: ""
+  helm-template-extra-args:
+    description: Extra arguments forwarded to `helm template` (HELM_TEMPLATE_EXTRA_ARGS), e.g. `--api-versions gateway.networking.k8s.io/v1`.
+    default: ""
+  kubeconform-extra-args:
+    description: Extra arguments forwarded to `kubeconform` (KUBECONFORM_EXTRA_ARGS).
+    default: ""
 runs:
   using: composite
   steps:
     - shell: bash
       env:
         IMAGE: ${{ inputs.image }}
+        HELM_LINT_EXTRA_ARGS: ${{ inputs.helm-lint-extra-args }}
+        HELM_TEMPLATE_EXTRA_ARGS: ${{ inputs.helm-template-extra-args }}
+        KUBECONFORM_EXTRA_ARGS: ${{ inputs.kubeconform-extra-args }}
       run: |
         set -euo pipefail
         docker run --rm \
+          -e HELM_LINT_EXTRA_ARGS \
+          -e HELM_TEMPLATE_EXTRA_ARGS \
+          -e KUBECONFORM_EXTRA_ARGS \
           -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
           -w "${GITHUB_WORKSPACE}" \
           "${IMAGE}"

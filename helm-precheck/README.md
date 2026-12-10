@@ -14,7 +14,20 @@ Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `
 
 ## GitHub Actions
 
-The reusable `docker-buildx.yml` workflow runs this check automatically via the `.github/actions/helm-precheck` composite action. To run it directly in a job instead:
+The reusable `docker-buildx.yml` workflow runs this check automatically via the `.github/actions/helm-precheck` composite action. Pass the env knobs as workflow inputs:
+
+```yaml
+jobs:
+  docker:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@<ref>
+    with:
+      config-path: .github/docker-build-config.json
+      helm-template-extra-args: >-
+        --api-versions gateway.networking.k8s.io/v1
+        --api-versions networking.k8s.io/v1/Ingress
+```
+
+To run the image as a job container instead:
 
 ```yaml
 jobs:
@@ -23,6 +36,8 @@ jobs:
     container:
       image: ghcr.io/netcracker/helm-precheck:main
       options: --entrypoint=""
+      env:
+        HELM_TEMPLATE_EXTRA_ARGS: --api-versions gateway.networking.k8s.io/v1 --api-versions networking.k8s.io/v1/Ingress
     steps:
       - uses: actions/checkout@v4
       - run: /usr/local/bin/helm-lint.sh "$GITHUB_WORKSPACE"

@@ -38,6 +38,18 @@ on:
         description: Replace old package versions for every published image
         type: boolean
         default: false
+      helm-lint-extra-args:
+        description: Extra arguments for helm lint during the Helm precheck
+        type: string
+        default: ""
+      helm-template-extra-args:
+        description: Extra arguments for helm template during the Helm precheck (e.g. --api-versions)
+        type: string
+        default: ""
+      kubeconform-extra-args:
+        description: Extra arguments for kubeconform during the Helm precheck
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -74,6 +86,10 @@ jobs:
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/pull/6193
         uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@18995b929030170a2603f04d42a7ec82f256ce95
+        with:
+          helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
+          helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
+          kubeconform-extra-args: ${{ inputs.kubeconform-extra-args }}
       - name: Select components to build
         if: github.event_name != 'push' || github.event.deleted != true
         id: matrix
