@@ -12,6 +12,7 @@ Consumer repositories that ship Helm charts have no quick way to validate them (
 - `.qubership/docker.cfg`: new `helm-precheck` component entry so the existing image build/publish tooling builds and publishes this image alongside the others.
 - New composite action `.github/actions/helm-precheck/action.yml` (same shape as the existing `select-build-components` and `prepare-image-tags` actions): runs the published `helm-precheck` image against `$GITHUB_WORKSPACE`.
 - `.github/workflows/docker-buildx.yml`: one new step, "Helm precheck", in the `prepare` job between the existing "Checkout" and "Select components to build" steps, so every build of this repo's own images is gated on its own Helm charts (if any) passing the precheck.
+- `.github/actions/helm-precheck/action.yml` and `.github/workflows/docker-buildx.yml`: optional `helm-lint-extra-args`, `helm-template-extra-args`, and `kubeconform-extra-args` inputs (default empty), forwarded to the image as `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, and `KUBECONFORM_EXTRA_ARGS`, so consumers can pass extra arguments (for example `--api-versions`) to the underlying tools without changing the image.
 
 ## Capabilities
 
@@ -24,5 +25,5 @@ Consumer repositories that ship Helm charts have no quick way to validate them (
 ## Impact
 
 - New: `helm-precheck/Dockerfile`, `helm-precheck/scripts/helm-lint.sh`, `helm-precheck/README.md`, `.github/actions/helm-precheck/action.yml`.
-- Modified: `.qubership/docker.cfg` (new component), `.github/workflows/docker-buildx.yml` (new step in the `prepare` job).
+- Modified: `.qubership/docker.cfg` (new component), `.github/workflows/docker-buildx.yml` (new step in the `prepare` job, new optional extra-args inputs), `.github/actions/helm-precheck/action.yml` (new optional extra-args inputs).
 - No changes to the common-linter image, Super-Linter/skillcheck integration, or any Makefile-based linting — those are explicitly out of scope for this change.

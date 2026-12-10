@@ -15,8 +15,9 @@
 
 - [x] 3.1 Add `.github/actions/helm-precheck/action.yml`, a composite action that runs the published `helm-precheck` image against `$GITHUB_WORKSPACE`, matching the shape of the existing `select-build-components` and `prepare-image-tags` actions.
 - [x] 3.2 Add a "Helm precheck" step to `docker-buildx.yml`'s `prepare` job, between the existing "Checkout" and "Select components to build" steps, using the action from 3.1. Pin it with a placeholder SHA and a TODO noting it must be re-pinned to the actual `main` commit after this change merges (same as `3f43572` did for the other two composite actions).
+- [x] 3.3 Expose the image's extra-args env knobs as `helm-lint-extra-args`, `helm-template-extra-args`, and `kubeconform-extra-args` inputs on the composite action and the reusable workflow, forwarded to the image via `docker run -e`.
 
 ## Workflow follow-up
 
-- After this change merges to `main`, push a follow-up commit re-pinning the `uses:` SHA in the "Helm precheck" step to that `main` commit.
+- After this change merges to `main`, push a follow-up commit re-pinning the `uses:` SHA in the "Helm precheck" step to that `main` commit (PR #42 merged as `e411827`; until the pin is re-pinned, the step still points at `18995b9`, which predates the action's extra-args inputs, so any passed values are silently dropped by the pinned action).
 - Archive this change once the above follow-up has landed.
