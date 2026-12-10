@@ -21,7 +21,7 @@ jobs:
   helm-precheck:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/netcracker/helm-precheck:latest
+      image: ghcr.io/netcracker/helm-precheck:main
       options: --entrypoint=""
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
 Helm Precheck:
   stage: linter
   image:
-    name: ghcr.io/netcracker/helm-precheck:latest
+    name: ghcr.io/netcracker/helm-precheck:main
     # GitLab's docker executor runs `script` via its own shell inside the
     # container, so the image's own ENTRYPOINT (a one-shot check that would
     # otherwise exit immediately) must be disabled.
@@ -46,5 +46,5 @@ Helm Precheck:
 ## Local usage
 
 ```sh
-docker run --rm -v "$(pwd):/workspace" -w /workspace ghcr.io/netcracker/helm-precheck:latest
+docker run --rm -v "$(pwd):/workspace" -w /workspace ghcr.io/netcracker/helm-precheck:main
 ```

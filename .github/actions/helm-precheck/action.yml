@@ -3,7 +3,7 @@ description: Validate every Helm chart in the checked-out workspace (helm lint +
 inputs:
   image:
     description: Full helm-precheck image reference, including tag.
-    default: ghcr.io/netcracker/helm-precheck:latest
+    default: ghcr.io/netcracker/helm-precheck:main
 runs:
   using: composite
   steps:
