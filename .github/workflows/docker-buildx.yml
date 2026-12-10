@@ -85,7 +85,7 @@ jobs:
         if: github.event_name != 'push' || github.event.deleted != true
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/pull/6193
-        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@18995b929030170a2603f04d42a7ec82f256ce95
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@e4118276b1c1cb5a7c09ef7f63fd291414652b76
         with:
           helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
           helm-template-extra-args: ${{ inputs.helm-template-extra-args }}

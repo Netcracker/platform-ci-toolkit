@@ -55,3 +55,14 @@ The repository's reusable Docker build workflow SHALL run the Helm precheck agai
 #### Scenario: Reusable Docker build workflow runs
 - **WHEN** the repository's `docker-buildx.yml` reusable workflow's `prepare` job runs
 - **THEN** it runs the Helm precheck step after checking out the code and before selecting which components to build
+
+### Requirement: Extra tool arguments are exposed through the CI wiring
+The `helm-precheck` composite action and the `docker-buildx.yml` reusable workflow SHALL accept optional inputs for extra arguments to `helm lint`, `helm template`, and `kubeconform`, and forward them to the image as the `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, and `KUBECONFORM_EXTRA_ARGS` environment variables respectively. All three inputs SHALL default to empty so existing callers are unaffected.
+
+#### Scenario: Consumer passes extra helm template arguments
+- **WHEN** a consumer calls `docker-buildx.yml` with `helm-template-extra-args` set (for example `--api-versions gateway.networking.k8s.io/v1`)
+- **THEN** the precheck runs `helm template` with those arguments for every discovered chart
+
+#### Scenario: Existing callers are unaffected
+- **WHEN** a consumer calls the reusable workflow or the composite action without the new inputs
+- **THEN** the precheck runs with no extra arguments passed to any of the three tools
