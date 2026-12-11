@@ -3,7 +3,9 @@ on:
   workflow_call:
     inputs:
       config-path:
-        description: Workspace-relative path to the component build config
+        description: >-
+          Workspace-relative path to the JSON component build config.
+          See https://github.com/Netcracker/platform-ci-toolkit/blob/main/docs/docker-buildx.md#configuration
         type: string
         required: true
       publish_docker:
@@ -72,7 +74,7 @@ jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
-      components: ${{ steps.matrix.outputs.components || '[]' }}
+      components: ${{ steps.local-matrix.outputs.components || steps.matrix.outputs.components || '[]' }}
       platforms: ${{ steps.matrix.outputs.platforms }}
     steps:
       - name: Checkout
@@ -102,6 +104,18 @@ jobs:
           base-ref: ${{ env.ACT == 'true' && (env.ACT_BASE_REF || 'origin/main') || (env.SELECT_MAIN_PUSH == 'true' && github.event.before) || github.event.pull_request.base.sha }}
           head-ref: ${{ github.event.pull_request.head.sha }}
           default-base-ref: refs/remotes/origin/${{ github.event.repository.default_branch || 'main' }}
+      - name: Filter local build components
+        id: local-matrix
+        if: env.ACT == 'true' && steps.matrix.outputs.components != ''
+        shell: bash
+        env:
+          COMPONENTS: ${{ steps.matrix.outputs.components }}
+        run: |
+          set -euo pipefail
+          components=$(jq -c 'map(select(.["skip-local-build"] != true))' <<< "$COMPONENTS")
+          names=$(jq -r 'map(.name) | join(", ")' <<< "$components")
+          printf 'Components to build locally: %s\n' "${names:-none}"
+          printf 'components=%s\n' "$components" >> "$GITHUB_OUTPUT"
 
   multiplatform_build:
     needs: prepare

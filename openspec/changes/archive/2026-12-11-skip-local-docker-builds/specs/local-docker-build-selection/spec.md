@@ -1,0 +1,83 @@
+# Local Docker Build Selection
+
+## Purpose
+
+Describe how to call and configure the reusable Buildx workflow and give developers per-component control over which Docker images are built through `act`.
+
+## ADDED Requirements
+
+### Requirement: Reusable Buildx workflow guide
+
+The toolkit SHALL provide a caller guide at `docs/docker-buildx.md` that covers every declared workflow input and the workflow's behavior on GitHub Actions and under `act`. The guide SHALL include the existing `config-path` reference.
+
+#### Scenario: A caller configures the reusable workflow
+
+- **WHEN** a caller uses the guide to set up a workflow job
+- **THEN** the guide provides a reusable-workflow call example, caller permissions, and the type, required status, default where declared, and effect of each `workflow_call` input
+- **AND** the guide explains preparation and Helm prechecks, including the inputs for extra arguments
+
+#### Scenario: A caller checks build and publishing behavior
+
+- **WHEN** a caller checks what will happen for a push, pull request, release, manual dispatch, or local `act` run
+- **THEN** the guide explains component selection, when build jobs are skipped, publishing and local loading, and the conditions for package version replacement
+- **AND** the guide explains image naming, tag rules, platforms, caching, and concurrency
+- **AND** the local instructions explain the default base ref, the `ACT_BASE_REF` override, and the per-component opt-out
+
+#### Scenario: A caller customizes a local act run
+
+- **WHEN** a caller sets defaults for a project or overrides settings for a local run
+- **THEN** the guide shows project-root and home `.actrc` examples and explains lookup order, command-line overrides, and project file restrictions on host access flags
+- **AND** the guide shows how to select a runner image and architecture and pass runner environment variables using `--env` or `--env-file`
+- **AND** the guide explains how to use runner-visible paths for `BUILDX_CONFIG` and `DOCKER_CONFIG`, including default discovery of `buildkitd.default.toml`
+- **AND** the guide shows how to choose the host Docker endpoint with `DOCKER_HOST` and configure the socket exposed to the runner with `--container-daemon-socket`
+
+### Requirement: Buildx configuration reference
+
+The toolkit SHALL document the reusable workflow's `config-path` format in a dedicated workflow guide linked from the root README. The reference SHALL include a complete JSON example, a field list with types and optionality, and the selection and platform behavior for GitHub Actions and `act`.
+
+#### Scenario: A caller creates a component config
+
+- **WHEN** a caller prepares the file passed through `config-path`
+- **THEN** the reference identifies the input as a workspace-relative path to a JSON file and documents these fields
+
+| Field | Type | Use |
+| --- | --- | --- |
+| `platforms` | String | Comma-separated target platforms for GitHub Actions. Builds under `act` use `linux/amd64`. |
+| `components` | Array of objects | Candidate components for the build matrix. |
+| `components[].name` | String | Image and package name. The workflow constructs the image under `ghcr.io/<owner>/`. |
+| `components[].context` | String | Docker build context path. |
+| `components[].file` | String | Dockerfile path. |
+| `components[].build-args` | Optional string | Docker build arguments, with one `NAME=value` per line for multiple arguments. |
+| `components[].changeset` | Optional array of strings | Literal repository-relative path prefixes used in diff-based selection. An empty prefix matches any changed path. |
+| `components[].skip-local-build` | Optional boolean | A value of `true` opts the component out of builds under `act`. Omitting it has the same effect as `false`. |
+
+#### Scenario: A caller checks how components are selected
+
+- **WHEN** a caller reads the selection rules
+- **THEN** the reference explains that an all-components run selects every entry, while a diff-based run selects entries with a matching prefix or all entries if the config itself changed
+- **AND** it explains that `act` uses the working-tree diff and applies the opt-out after selection
+- **AND** it explains that GitHub Actions ignores `skip-local-build`
+
+### Requirement: Per-component opt-out for act builds
+
+The reusable Docker Buildx workflow SHALL accept an optional JSON boolean `skip-local-build` on each component in the config supplied through `config-path`. During an `act` run, the workflow SHALL remove selected components whose flag is JSON boolean `true` from the Docker build matrix. During other runs, the workflow SHALL ignore the flag for component selection and publishing.
+
+#### Scenario: Changed components share a path
+
+- **WHEN** an `act` run selects several components for the same changed path and their flags are `true`, `false`, or omitted
+- **THEN** only the components with `false` or omitted flags get Docker build jobs
+
+#### Scenario: The component config changes
+
+- **WHEN** an `act` run selects all components because the config file changed
+- **THEN** only components without a JSON boolean `true` flag get Docker build jobs
+
+#### Scenario: All selected components opt out
+
+- **WHEN** an `act` run selects only components marked `skip-local-build: true`
+- **THEN** the workflow skips the Docker build job and runs the usual preparation steps, including the Helm precheck where applicable
+
+#### Scenario: GitHub Actions selects a marked component
+
+- **WHEN** a GitHub Actions run selects a component marked `skip-local-build: true`
+- **THEN** the workflow builds the component and applies the existing publishing rules for the event
