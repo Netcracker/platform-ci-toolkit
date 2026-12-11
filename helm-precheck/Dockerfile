@@ -33,7 +33,7 @@ RUN git clone --filter=blob:none --no-checkout --depth 1 \
 FROM alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 LABEL org.opencontainers.image.source="https://github.com/netcracker/platform-ci-toolkit"
-LABEL org.opencontainers.image.description="Standalone Helm chart precheck (helm lint + helm template + kubeconform)"
+LABEL org.opencontainers.image.description="Standalone Helm chart precheck (helm lint + helm template + kubeconform + RBAC wildcard check)"
 
 # bash: helm-lint.sh needs bash arrays/mapfile. findutils: GNU find, so -L
 # follows a symlinked starting path. coreutils: GNU mktemp - BusyBox's

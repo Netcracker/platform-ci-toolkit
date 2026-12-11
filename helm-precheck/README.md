@@ -9,8 +9,24 @@ Every directory containing a `Chart.yaml` under the mounted/checked-out reposito
 - `helm lint`
 - `helm template`, once per `value-profiles/*.yaml`/`*.yml` file if present, otherwise once with default values
 - the rendered manifests validated with `kubeconform -strict`, including a JSON schema generated from each chart's own CRDs (`<chart>/crds/`)
+- no `Role` or `ClusterRole` has `*` in `apiGroups`, `resources` or `verbs` (see [RBAC wildcard check](#rbac-wildcard-check))
 
 Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, `KUBECONFORM_EXTRA_ARGS`.
+
+## RBAC wildcard check
+
+Roles and ClusterRoles must list the exact API groups, resources and verbs they need. For every chart, the precheck scans the templates of the chart and of its subcharts under `charts/`, and reports each `*` in `apiGroups`, `resources` or `verbs`, written as a block list (`- "*"`) or a flow list (`["*"]`):
+
+```text
+[platform-ci-toolkit] === RBAC wildcard check: /ws/redis-operator/charts/helm/redis-operator ===
+[platform-ci-toolkit] Role/ClusterRole rules with * in apiGroups, resources or verbs; list the exact values instead:
+  redis-operator/charts/helm/redis-operator/templates/role.yaml:12: kind=Role name=dbaas-redis-operator field=resources line: - '*'
+  redis-operator/charts/helm/redis-operator/templates/role.yaml:24: kind=Role name=dbaas-redis-operator field=resources line: - '*'
+```
+
+Each finding has the template path (relative to the checked directory) and line, the kind, the name as written in the template, the field and the line content.
+
+Any finding fails the precheck; the check cannot be skipped. A pipeline gets it by running the image as shown below, with no extra setup.
 
 ## GitHub Actions
 
