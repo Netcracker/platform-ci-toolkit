@@ -46,6 +46,8 @@ COPY --from=kubeconform /kubeconform /usr/local/bin/kubeconform
 COPY --from=kubeconform /openapi2jsonschema /usr/local/bin/openapi2jsonschema
 COPY --from=k8s-schema /schema/master-standalone-strict /usr/share/kubernetes-json-schema/master-standalone-strict
 COPY --chmod=755 scripts/helm-lint.sh /usr/local/bin/helm-lint.sh
+# helm-lint.sh loads this from its own directory.
+COPY scripts/rbac-wildcards.awk /usr/local/bin/rbac-wildcards.awk
 
 ENTRYPOINT ["/usr/local/bin/helm-lint.sh"]
 CMD ["."]
