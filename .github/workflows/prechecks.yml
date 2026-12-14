@@ -34,7 +34,7 @@ jobs:
       - name: Helm precheck
         if: github.event_name != 'push' || github.event.deleted != true
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
-        # https://github.com/nektos/act/pull/6193
+        # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
         with:
           helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
@@ -50,6 +50,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate skills
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
         with:
           skill-paths: ${{ inputs.skill-paths }}
