@@ -14,7 +14,7 @@ Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `
 
 ## GitHub Actions
 
-The reusable [lint workflow](../.github/workflows/lint.yml) runs the Helm precheck against the calling repository. To require lint to pass before building images, follow the [project build workflow guide](../docs/build.md).
+The reusable [lint workflow](../.github/workflows/prechecks.yml) runs the Helm precheck against the calling repository. To require lint to pass before building images, follow the [project build workflow guide](../docs/build.md).
 
 Each tool accepts an optional string input. The inputs default to empty and are forwarded to the container as environment variables.
 
@@ -27,7 +27,7 @@ Each tool accepts an optional string input. The inputs default to empty and are 
 ```yaml
 jobs:
   lint:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/lint.yml@<toolkit-ref>
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@<toolkit-ref>
     permissions:
       contents: read
     with:

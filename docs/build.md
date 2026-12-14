@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   lint:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/lint.yml@<toolkit-ref>
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@<toolkit-ref>
     permissions:
       contents: read
 
@@ -35,7 +35,7 @@ The caller's concurrency group cancels older runs on the same development ref wh
 
 ## Upgrade from inline Helm validation
 
-1. Choose a toolkit commit that contains `lint.yml` and the updated `docker-buildx.yml`.
+1. Choose a toolkit commit that contains `prechecks.yml` and the updated `docker-buildx.yml`.
 2. In the same project change, add the lint job and update the Buildx pin to that commit. Add `needs: lint` to the Buildx job.
 3. Move any `helm-lint-extra-args`, `helm-template-extra-args`, or `kubeconform-extra-args` values from the Buildx job's `with` block to the lint job's `with` block. All three inputs are optional.
 4. If your workflow publishes development branch tags, apply same-ref cancellation at the caller workflow level. If the caller already cancels pull request runs, retain that behavior when adding the push rule.

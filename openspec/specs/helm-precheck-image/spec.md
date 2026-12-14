@@ -50,10 +50,10 @@ The image SHALL be registered as a component of this repository's existing Docke
 - **THEN** it includes the `helm-precheck` image as one of the images it builds and publishes
 
 ### Requirement: Extra tool arguments are exposed through the CI wiring
-The `helm-precheck` composite action and `lint.yml` SHALL accept optional `helm-lint-extra-args`, `helm-template-extra-args`, and `kubeconform-extra-args` inputs. They SHALL default to empty and reach the image as `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, and `KUBECONFORM_EXTRA_ARGS` respectively.
+The `helm-precheck` composite action and `prechecks.yml` SHALL accept optional `helm-lint-extra-args`, `helm-template-extra-args`, and `kubeconform-extra-args` inputs. They SHALL default to empty and reach the image as `HELM_LINT_EXTRA_ARGS`, `HELM_TEMPLATE_EXTRA_ARGS`, and `KUBECONFORM_EXTRA_ARGS` respectively.
 
 #### Scenario: Consumer passes extra helm template arguments
-- **WHEN** a consumer calls `lint.yml` with `helm-template-extra-args` set to an option such as `--api-versions gateway.networking.k8s.io/v1`
+- **WHEN** a consumer calls `prechecks.yml` with `helm-template-extra-args` set to an option such as `--api-versions gateway.networking.k8s.io/v1`
 - **THEN** the precheck runs `helm template` with those arguments for every discovered chart
 
 #### Scenario: Existing callers are unaffected
@@ -61,10 +61,10 @@ The `helm-precheck` composite action and `lint.yml` SHALL accept optional `helm-
 - **THEN** the precheck runs with no extra arguments passed to any tool
 
 ### Requirement: Reusable workflow validates the caller's Helm charts
-The toolkit SHALL expose `.github/workflows/lint.yml` as a reusable workflow that validates the calling repository's checked-out charts using the published Helm precheck image. It SHALL propagate validation failures and skip checkout and validation on branch or tag deletion pushes.
+The toolkit SHALL expose `.github/workflows/prechecks.yml` as a reusable workflow that validates the calling repository's checked-out charts using the published Helm precheck image. It SHALL propagate validation failures and skip checkout and validation on branch or tag deletion pushes.
 
 #### Scenario: Project invokes lint independently
-- **WHEN** a project calls `lint.yml` for a pull request
+- **WHEN** a project calls `prechecks.yml` for a pull request
 - **THEN** the precheck validates the charts at the project's checked-out event revision without running an image build
 
 #### Scenario: Chart validation fails
