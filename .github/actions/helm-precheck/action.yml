@@ -2,7 +2,7 @@ name: Helm precheck
 description: Validate every Helm chart in the checked-out workspace (helm lint + helm template + kubeconform).
 inputs:
   image:
-    description: Full helm-precheck image reference, including tag.
+    description: Full Helm precheck image reference, including tag or digest. The image must provide /usr/local/bin/helm-lint.sh.
     default: ghcr.io/netcracker/helm-precheck:main
   helm-lint-extra-args:
     description: Extra arguments forwarded to `helm lint` (HELM_LINT_EXTRA_ARGS).
@@ -24,10 +24,13 @@ runs:
         KUBECONFORM_EXTRA_ARGS: ${{ inputs.kubeconform-extra-args }}
       run: |
         set -euo pipefail
-        docker run --rm \
-          -e HELM_LINT_EXTRA_ARGS \
-          -e HELM_TEMPLATE_EXTRA_ARGS \
-          -e KUBECONFORM_EXTRA_ARGS \
-          -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
-          -w "${GITHUB_WORKSPACE}" \
-          "${IMAGE}"
+        docker buildx build \
+          --builder "$(docker context show)" \
+          --file "$GITHUB_ACTION_PATH/Helm.Dockerfile" \
+          --build-arg "IMAGE=$IMAGE" \
+          --build-arg "WORKSPACE=$GITHUB_WORKSPACE" \
+          --build-arg "HELM_LINT_EXTRA_ARGS=$HELM_LINT_EXTRA_ARGS" \
+          --build-arg "HELM_TEMPLATE_EXTRA_ARGS=$HELM_TEMPLATE_EXTRA_ARGS" \
+          --build-arg "KUBECONFORM_EXTRA_ARGS=$KUBECONFORM_EXTRA_ARGS" \
+          --no-cache --progress=plain --output type=cacheonly \
+          "$GITHUB_WORKSPACE"
