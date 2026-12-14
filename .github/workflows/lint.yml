@@ -1,0 +1,38 @@
+name: Reusable Lint
+on:
+  workflow_call:
+    inputs:
+      helm-lint-extra-args:
+        description: Extra arguments for helm lint during the Helm precheck
+        type: string
+        default: ""
+      helm-template-extra-args:
+        description: Extra arguments for helm template during the Helm precheck (e.g. --api-versions)
+        type: string
+        default: ""
+      kubeconform-extra-args:
+        description: Extra arguments for kubeconform during the Helm precheck
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  helm-precheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        if: github.event_name != 'push' || github.event.deleted != true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Helm precheck
+        if: github.event_name != 'push' || github.event.deleted != true
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/pull/6193
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@e4118276b1c1cb5a7c09ef7f63fd291414652b76
+        with:
+          helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
+          helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
+          kubeconform-extra-args: ${{ inputs.kubeconform-extra-args }}

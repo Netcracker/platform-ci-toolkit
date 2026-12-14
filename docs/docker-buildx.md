@@ -6,6 +6,8 @@ The reusable workflow builds container images from the caller's repository. It c
 
 Save a caller workflow such as `.github/workflows/build.yml`. Choose the events the caller should handle and replace `<toolkit-ref>` with a toolkit commit SHA or tag that includes the features you use.
 
+To require Helm lint before images build, follow the [project build workflow guide](build.md).
+
 ```yaml
 name: Docker images
 on:
@@ -40,9 +42,6 @@ The caller grants `contents: read` for checkout and `packages: write` for the bu
 | `publish-pull-request` | Boolean | No | `false` | Enables publishing for same-repository pull requests whose actor is not `dependabot[bot]`. |
 | `no-cache` | Boolean | No | `false` | Disables Docker layer caching for all builds. Releases, manual dispatch, and `act` already disable it. |
 | `replace-existing-version` | Boolean | No | `false` | Enables replacement of package versions matching the primary tag on publishing runs. Publishing releases and manual runs already do this. |
-| `helm-lint-extra-args` | String | No | `""` | Passes extra arguments to `helm lint`. |
-| `helm-template-extra-args` | String | No | `""` | Passes extra arguments to `helm template`, such as `--api-versions`. |
-| `kubeconform-extra-args` | String | No | `""` | Passes extra arguments to `kubeconform`. |
 
 ## Configuration
 
@@ -97,7 +96,7 @@ An all-components run selects every entry. A diff-based run selects components w
 | Other caller events | All components. | Build only. |
 | `act` | Uses local changes, then removes components marked `skip-local-build: true`. | Local Docker daemon. |
 
-On a branch or tag deletion push, the workflow skips checkout, prechecks, and component selection. Other runs check out the caller's repository and run the [Helm precheck](../helm-precheck/README.md) before selecting components. A precheck failure stops the build. If the selection is empty, the build matrix is skipped. Otherwise, each selected component gets its own build job, and a component failure does not cancel the other matrix jobs.
+On a branch or tag deletion push, the workflow skips checkout and component selection. Other runs check out the caller's repository and select components. If the selection is empty, the build matrix is skipped. Otherwise, each selected component gets its own build job, and a component failure does not cancel the other matrix jobs.
 
 Non-deletion pushes outside `main` can cancel older runs of the same caller workflow on the same ref. The merge-base diff includes earlier branch changes so the newest run can pick up components from a canceled run. Other runs use a concurrency group specific to the run.
 
