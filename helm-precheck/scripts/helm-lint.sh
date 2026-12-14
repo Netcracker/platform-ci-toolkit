@@ -20,14 +20,38 @@ set -euo pipefail
 #
 # Every rendered profile, including its subcharts, is also checked for a
 # Role or ClusterRole with * in apiGroups, resources or verbs (see
-# rbac-wildcards.awk); any such rule fails the precheck.
+# rbac_wildcards_yq); any such rule fails the precheck.
 #
 # Env knobs: HELM_LINT_EXTRA_ARGS, HELM_TEMPLATE_EXTRA_ARGS, KUBECONFORM_EXTRA_ARGS.
 
 scan_dir="${1:-.}"
 
-# RBAC wildcard parser, shipped next to this script (see rbac-wildcards.awk).
-rbac_wildcards_awk="$(dirname "${BASH_SOURCE[0]}")/rbac-wildcards.awk"
+# Prints one line per * item in apiGroups, resources or verbs of a Role or
+# ClusterRole in `helm template` output: the template it was rendered from
+# (helm's "# Source:" comment, which yq attaches to the document or to its
+# first key), the kind, the name, and the rule index and field. yq parses
+# the YAML itself, so any list style and anchors (explode) are handled.
+# * is matched with test(), not ==: yq treats * in an == string as a glob,
+# so `. == "*"` would match every value. The !!seq check and any_c stay in
+# separate selects: joined with `and`, yq still runs any_c on maps and errors.
+# shellcheck disable=SC2016
+rbac_wildcards_yq='
+explode(.)
+| select(.kind == "Role" or .kind == "ClusterRole")
+| ([head_comment, (.[] | key | head_comment)]
+   | map(select(test("^Source: ")))
+   | .[0] // "<unknown>"
+   | sub("^Source: ", "")) as $source
+| .kind as $kind
+| (.metadata.name // "<unknown>") as $name
+| (.rules // []) | to_entries | .[]
+| .key as $rule
+| .value | to_entries | .[]
+| select(.key == "apiGroups" or .key == "resources" or .key == "verbs")
+| select(.value | type == "!!seq")
+| select(.value | any_c(to_string | test("^[*]$")))
+| $source + ": kind=" + $kind + " name=" + $name + " field=rules[" + ($rule | to_string) + "]." + .key
+'
 
 if [ ! -d "${scan_dir}" ]; then
   echo "[platform-ci-toolkit] ${scan_dir} not found; skipping helm-lint"
@@ -135,7 +159,7 @@ for chart_dir in "${chart_dirs[@]}"; do
     # helper is caught and the failing profile is named.
     echo ""
     echo "[platform-ci-toolkit] === RBAC wildcard check: ${chart_dir} (${profile_label}) ==="
-    if ! rbac_findings="$(awk -f "${rbac_wildcards_awk}" "${rendered_file}")"; then
+    if ! rbac_findings="$(yq e "${rbac_wildcards_yq}" "${rendered_file}")"; then
       echo "[platform-ci-toolkit] RBAC wildcard check failed to run for ${chart_dir} (${profile_label})"
       rc=1
     elif [ -n "${rbac_findings}" ]; then
