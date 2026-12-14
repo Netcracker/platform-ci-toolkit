@@ -1,4 +1,4 @@
-name: Reusable Lint
+name: Project Prechecks
 on:
   workflow_call:
     inputs:
