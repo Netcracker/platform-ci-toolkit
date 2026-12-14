@@ -8,9 +8,11 @@
 
 ## 2. Adopt the lint workflow in Mistral
 
-- [x] 2.1 Identify a toolkit commit available to GitHub Actions that contains both the new `prechecks.yml` and the updated `docker-buildx.yml`. Verify both workflow files at the exact commit before changing the caller's pins.
+- [x] 2.1 Identify a toolkit commit available to GitHub Actions that contains the reusable Helm precheck workflow and the updated `docker-buildx.yml`. Verify both workflow files at the exact commit before changing the caller's pins.
 - [x] 2.2 In the Mistral checkout, preserve the staged edits and update `.github/workflows/build.yml` with a sibling lint job, `needs: lint` on `multiplatform_build`, and the verified toolkit commit on both calls. Validate the workflow and review the diff for unchanged triggers, build inputs, and publishing permissions.
 - [x] 2.3 Verify the composed workflow with a passing chart and a failing chart. Confirm the passing case invokes Helm validation once and proceeds to the build. Confirm the failing case skips the build job.
+
+The Mistral rollout was verified at toolkit commit `111cb3d`, which exposes the workflow as `lint.yml`. The file was renamed to `prechecks.yml` after that verification.
 
 ## Workflow follow-up
 
