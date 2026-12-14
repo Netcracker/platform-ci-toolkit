@@ -37,7 +37,7 @@ runs:
 
         docker buildx build \
           --builder "$(docker context show)" \
-          --file "$GITHUB_ACTION_PATH/Skillcheck.Dockerfile" \
+          --file "$GITHUB_ACTION_PATH/Dockerfile" \
           --secret "id=skill_paths,src=$path_file" \
           --no-cache --progress=plain --output type=cacheonly \
           "$workspace"
