@@ -77,6 +77,25 @@ Colors are always on, also when the output is piped, so that CI logs show them. 
 | 1 | At least one skill failed or was skipped. |
 | 2 | Invalid usage or an operational error, for example a folder that does not exist or holds no skills. |
 
+## GitHub Actions
+
+Enable skill validation through the reusable Project Prechecks workflow.
+
+```yaml
+jobs:
+  prechecks:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@<toolkit-ref>
+    permissions:
+      contents: read
+    with:
+      skill-paths: |
+        agent-packages/troubleshoot-qubership-mistral/.apm/skills
+```
+
+Use a toolkit commit that declares the optional `skill-paths` input. List one repository-relative skill or bundle directory per line. Blank lines are ignored, and omitting the input skips skill validation. The published image uses the default severity rules, so warnings appear in the report and validation errors fail the job.
+
+Make the Docker build job depend on `prechecks` to gate the build on both Helm and skill validation. Run `act` from the caller repository root when its `.actrc` selects the build workflow and Docker job. See the [complete caller example](../docs/build.md#project-build-workflow) and [local configuration](../docs/docker-buildx.md#project-and-user-defaults).
+
 ## Checks
 
 Every skill is checked against the Agent Skills specification and one layout rule.

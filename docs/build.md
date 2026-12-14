@@ -29,7 +29,22 @@ jobs:
       config-path: .github/docker-build-config.json
 ```
 
-The lint job validates Helm charts in the project's checkout. If lint fails, GitHub Actions skips the Docker job. See the [Helm precheck inputs](../helm-precheck/README.md#github-actions) for chart validation options and the [Docker Buildx inputs](docker-buildx.md#workflow-inputs) for build and publishing options.
+The lint job validates Helm charts in the project's checkout. Projects that also publish Agent Skills can add `skill-paths` to the lint job.
+
+```yaml
+  lint:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@<toolkit-ref>
+    permissions:
+      contents: read
+    with:
+      skill-paths: |
+        agent-packages/troubleshoot-qubership-mistral/.apm/skills
+        team skills
+```
+
+Set one repository-relative skill or bundle directory per line. Paths can contain spaces. Project Prechecks ignores blank lines and skips skill validation when the input is omitted or blank. The Docker job waits for Project Prechecks and is skipped if either validation fails. See the [Helm precheck inputs](../helm-precheck/README.md#github-actions), the [skillcheck report and exit codes](../skill-validator/README.md#exit-codes), and the [Docker Buildx inputs](docker-buildx.md#workflow-inputs).
+
+If the caller's `.actrc` selects the build workflow and Docker job, run `act` from the caller repository root. The Docker job's `needs: lint` includes the prechecks in the local run. See [project and user defaults](docker-buildx.md#project-and-user-defaults).
 
 The caller's concurrency group cancels older runs on the same development ref while they are still linting. Without it, an older push could finish lint after a newer push and publish over its tag. Use a distinct group from the one in the called Buildx workflow.
 
