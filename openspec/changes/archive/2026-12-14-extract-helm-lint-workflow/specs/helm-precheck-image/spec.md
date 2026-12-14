@@ -38,7 +38,7 @@ The `helm-precheck` composite action and `lint.yml` SHALL accept optional `helm-
 - **WHEN** a consumer calls `lint.yml` with `helm-template-extra-args` set to an option such as `--api-versions gateway.networking.k8s.io/v1`
 - **THEN** the precheck runs `helm template` with those arguments for every discovered chart
 
-#### Scenario: Caller omits extra arguments
+#### Scenario: Existing callers are unaffected
 - **WHEN** a consumer calls the lint workflow or composite action without extra arguments
 - **THEN** the precheck runs with no extra arguments passed to any tool
 
