@@ -18,8 +18,8 @@ on:
         description: Repository-relative skill or bundle directories, one per line
         type: string
         default: ""
-      skip-on-release:
-        description: Skip Helm and skill validation on release events
+      skip:
+        description: Skip Helm and skill validation for this workflow call
         type: boolean
         default: false
 
@@ -30,18 +30,18 @@ jobs:
   helm-precheck:
     runs-on: ubuntu-latest
     env:
-      SKIP_RELEASE_PRECHECKS: ${{ inputs.skip-on-release && github.event_name == 'release' }}
+      SKIP_PRECHECKS: ${{ inputs.skip }}
     steps:
-      - name: Record release bypass
-        if: env.SKIP_RELEASE_PRECHECKS == 'true'
-        run: echo 'Helm and skill validation skipped for this release.'
+      - name: Record precheck bypass
+        if: env.SKIP_PRECHECKS == 'true'
+        run: echo 'Helm and skill validation skipped by the caller.'
       - name: Checkout
-        if: env.SKIP_RELEASE_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
+        if: env.SKIP_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Helm precheck
-        if: env.SKIP_RELEASE_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
+        if: env.SKIP_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
@@ -52,9 +52,8 @@ jobs:
 
   skillcheck:
     if: >-
-      ${{ inputs.skill-paths != '' &&
-          (github.event_name != 'push' || github.event.deleted != true) &&
-          !(inputs.skip-on-release && github.event_name == 'release') }}
+      ${{ !inputs.skip && inputs.skill-paths != '' &&
+          (github.event_name != 'push' || github.event.deleted != true) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
