@@ -48,6 +48,28 @@ If the caller's `.actrc` selects the build workflow and Docker job, run `act` fr
 
 The caller's concurrency group cancels older runs on the same development ref while they are still linting. Without it, an older push could finish lint after a newer push and publish over its tag. Use a distinct group from the one in the called Buildx workflow.
 
+## Skip prechecks on releases
+
+Set the optional boolean input `skip-on-release: true` on the Project Prechecks job to bypass Helm and skillcheck during a release build. The input defaults to `false`. Merge these fields into the caller example above and keep its workflow references, permissions, and other inputs. Mistral uses the `created` release activity and limits `push` to branches so a release tag does not trigger a separate push build.
+
+```yaml
+on:
+  push:
+    branches: ['**']
+  release:
+    types: [created]
+
+jobs:
+  lint:
+    with:
+      skip-on-release: true
+
+  docker:
+    needs: lint
+```
+
+On a release that opts in, the Helm job logs the bypass without checking out the repository, and the skillcheck job is skipped. Project Prechecks succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Branch and tag deletion pushes skip validation and component selection.
+
 ## Upgrade from inline Helm validation
 
 1. Choose a toolkit commit that contains `prechecks.yml` and the updated `docker-buildx.yml`.
