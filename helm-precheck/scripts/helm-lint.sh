@@ -31,6 +31,9 @@ scan_dir="${1:-.}"
 # (helm's "# Source:" comment, which yq attaches to the document or to its
 # first key), the kind, the name, and the rule index and field. yq parses
 # the YAML itself, so any list style and anchors (explode) are handled.
+# An empty document (a template skipped by an if) still leaves its own
+# "# Source:" line; yq runs with --header-preprocess=false so it does not
+# merge such lines at the top of the file into the next document's comment.
 # * is matched with test(), not ==: yq treats * in an == string as a glob,
 # so `. == "*"` would match every value. The !!seq check and any_c stay in
 # separate selects: joined with `and`, yq still runs any_c on maps and errors.
@@ -159,7 +162,7 @@ for chart_dir in "${chart_dirs[@]}"; do
     # helper is caught and the failing profile is named.
     echo ""
     echo "[platform-ci-toolkit] === RBAC wildcard check: ${chart_dir} (${profile_label}) ==="
-    if ! rbac_findings="$(yq e "${rbac_wildcards_yq}" "${rendered_file}")"; then
+    if ! rbac_findings="$(yq e --header-preprocess=false "${rbac_wildcards_yq}" "${rendered_file}")"; then
       echo "[platform-ci-toolkit] RBAC wildcard check failed to run for ${chart_dir} (${profile_label})"
       rc=1
     elif [ -n "${rbac_findings}" ]; then
