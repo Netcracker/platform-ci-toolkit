@@ -33,7 +33,12 @@ The workflow SHALL fail the skillcheck job when a configured directory is missin
 - **THEN** the job exposes the validator's diagnostic and fails
 
 ### Requirement: Skill validation gates an adopting project's Docker build
-A project that configures skill validation and makes its Docker Buildx job depend on Project Prechecks SHALL require both skillcheck and Helm precheck to succeed on a normal build event.
+A project that configures skill validation and makes its Docker Buildx job depend on Project Prechecks SHALL require both skillcheck and Helm precheck to succeed on build events other than releases and tag pushes. Deletion pushes SHALL continue to skip validation and component selection.
+
+#### Scenario: Release or tag push bypasses prechecks
+- **WHEN** a release event or tag push triggers the caller
+- **THEN** Project Prechecks skips Helm and skill validation and succeeds
+- **AND** the dependent Docker Buildx job can proceed
 
 #### Scenario: Mistral's authored skill is valid
 - **WHEN** Mistral supplies its authored APM skill bundle and the published image validates it successfully
@@ -44,7 +49,7 @@ A project that configures skill validation and makes its Docker Buildx job depen
 - **THEN** the dependent Docker Buildx job is skipped
 
 ### Requirement: Mistral's local act run enforces both prechecks
-Mistral's `build.yml` SHALL run through the project's existing `.actrc` with `act`. Both prechecks SHALL validate the caller checkout using their published images. The dependent Buildx job SHALL run only after both checks succeed.
+Mistral's `build.yml` SHALL run through the project's existing `.actrc` with plain `act`. Both prechecks SHALL validate the caller checkout using their published images in that run. The dependent Buildx job SHALL run only after both checks succeed.
 
 #### Scenario: Valid prechecks allow a local image build
 - **WHEN** `act` runs with Mistral's existing `.actrc`, valid authored skills and Helm charts, and a change that selects a Docker component

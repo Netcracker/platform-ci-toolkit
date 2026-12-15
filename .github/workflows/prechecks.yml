@@ -18,10 +18,6 @@ on:
         description: Repository-relative skill or bundle directories, one per line
         type: string
         default: ""
-      skip:
-        description: Skip Helm and skill validation for this workflow call
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -30,11 +26,13 @@ jobs:
   helm-precheck:
     runs-on: ubuntu-latest
     env:
-      SKIP_PRECHECKS: ${{ inputs.skip }}
+      SKIP_PRECHECKS: >-
+        ${{ github.event_name == 'release' ||
+            (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
     steps:
       - name: Record precheck bypass
         if: env.SKIP_PRECHECKS == 'true'
-        run: echo 'Helm and skill validation skipped by the caller.'
+        run: echo 'Helm and skill validation skipped for a release or tag push.'
       - name: Checkout
         if: env.SKIP_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,8 +50,9 @@ jobs:
 
   skillcheck:
     if: >-
-      ${{ !inputs.skip && inputs.skill-paths != '' &&
-          (github.event_name != 'push' || github.event.deleted != true) }}
+      ${{ inputs.skill-paths != '' && github.event_name != 'release' &&
+          (github.event_name != 'push' ||
+            (github.event.deleted != true && !startsWith(github.ref, 'refs/tags/'))) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

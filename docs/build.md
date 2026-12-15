@@ -48,23 +48,11 @@ If the caller's `.actrc` selects the build workflow and Docker job, run `act` fr
 
 The caller's concurrency group cancels older runs on the same development ref while they are still linting. Without it, an older push could finish lint after a newer push and publish over its tag. Use a distinct group from the one in the called Buildx workflow.
 
-## Skip prechecks on releases and tag pushes
+## Release and tag push behavior
 
-The optional boolean `skip` input defaults to `false`. Set it on the Project Prechecks job according to the caller's event policy. This example bypasses Helm and skillcheck on a release or a tag push. Merge the job fields into the caller example above and enable the events your workflow needs.
+Project Prechecks automatically bypasses Helm and skill validation on release events and tag pushes. The Helm job logs the bypass without checking out the repository, and the skillcheck job is skipped. Project Prechecks succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Branch and tag deletion pushes skip validation and component selection.
 
-```yaml
-jobs:
-  lint:
-    with:
-      skip: >-
-        ${{ github.event_name == 'release' ||
-            (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
-
-  docker:
-    needs: lint
-```
-
-When `skip` is true, the Helm job logs the bypass without checking out the repository, and the skillcheck job is skipped. Project Prechecks succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Branch and tag deletion pushes skip validation and component selection.
+If your caller used the preview `skip` input, remove it when updating the toolkit pin.
 
 GitHub reports a tag push as a `push` event with a `refs/tags/` ref. Mistral listens for release creation and branch pushes. Callers that also enable tag pushes can get two runs if they create a tag and a release for it.
 
