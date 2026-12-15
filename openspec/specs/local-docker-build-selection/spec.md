@@ -14,7 +14,7 @@ The toolkit SHALL provide a caller guide at `docs/docker-buildx.md` that covers 
 
 - **WHEN** a caller uses the guide to set up a workflow job
 - **THEN** the guide provides a reusable-workflow call example, caller permissions, and the type, required status, default where declared, and effect of each `workflow_call` input
-- **AND** the guide explains preparation and Helm prechecks, including the inputs for extra arguments
+- **AND** the guide explains build preparation and links to `docs/build.md` for setting up a project workflow with lint
 
 #### Scenario: A caller checks build and publishing behavior
 
@@ -75,9 +75,25 @@ The reusable Docker Buildx workflow SHALL accept an optional JSON boolean `skip-
 #### Scenario: All selected components opt out
 
 - **WHEN** an `act` run selects only components marked `skip-local-build: true`
-- **THEN** the workflow skips the Docker build job and runs the usual preparation steps, including the Helm precheck where applicable
+- **THEN** preparation reports an empty matrix and the Docker build job is skipped
+- **AND** the empty matrix does not affect any lint job invoked by the caller
 
 #### Scenario: GitHub Actions selects a marked component
 
 - **WHEN** a GitHub Actions run selects a component marked `skip-local-build: true`
 - **THEN** the workflow builds the component and applies the existing publishing rules for the event
+
+### Requirement: Project build workflow setup guide
+
+The toolkit SHALL provide a guide at `docs/build.md`, linked from the root README, for configuring a project workflow that calls reusable lint and Docker Buildx jobs.
+
+#### Scenario: A caller configures a project build workflow
+
+- **WHEN** a caller uses the guide to configure a project workflow such as `.github/workflows/build.yml`
+- **THEN** the guide shows how to pin both calls to the same toolkit revision, grant each job its permissions, and require lint to pass before building
+- **AND** it links to the Docker Buildx and Helm precheck references for workflow inputs
+
+#### Scenario: A caller upgrades from inline Helm validation
+
+- **WHEN** a caller upgrades from a Buildx revision with an inline Helm precheck
+- **THEN** the guide shows how to update both calls together and move any Helm tool arguments to the lint job

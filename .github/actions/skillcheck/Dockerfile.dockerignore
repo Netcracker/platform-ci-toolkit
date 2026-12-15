@@ -1,0 +1,2 @@
+# Use the checkout for validation regardless of the caller's image build exclusions.
+.git

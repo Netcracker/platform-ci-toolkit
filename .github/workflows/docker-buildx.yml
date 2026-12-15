@@ -40,18 +40,6 @@ on:
         description: Replace old package versions for every published image
         type: boolean
         default: false
-      helm-lint-extra-args:
-        description: Extra arguments for helm lint during the Helm precheck
-        type: string
-        default: ""
-      helm-template-extra-args:
-        description: Extra arguments for helm template during the Helm precheck (e.g. --api-versions)
-        type: string
-        default: ""
-      kubeconform-extra-args:
-        description: Extra arguments for kubeconform during the Helm precheck
-        type: string
-        default: ""
 
 permissions:
   contents: read
@@ -83,20 +71,11 @@ jobs:
         with:
           fetch-depth: ${{ (github.event_name == 'pull_request' || env.DEV_PUSH == 'true' || env.SELECT_MAIN_PUSH == 'true') && '0' || '1' }}
           persist-credentials: ${{ env.SELECT_MAIN_PUSH == 'true' && env.ACT != 'true' }}
-      - name: Helm precheck
-        if: github.event_name != 'push' || github.event.deleted != true
-        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
-        # https://github.com/nektos/act/pull/6193
-        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@e4118276b1c1cb5a7c09ef7f63fd291414652b76
-        with:
-          helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
-          helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
-          kubeconform-extra-args: ${{ inputs.kubeconform-extra-args }}
       - name: Select components to build
         if: github.event_name != 'push' || github.event.deleted != true
         id: matrix
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
-        # https://github.com/nektos/act/pull/6193
+        # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/select-build-components@7af9663ca0e30107a3358a2a169066c62b8aa5cf
         with:
           config-path: ${{ inputs.config-path }}
@@ -148,7 +127,7 @@ jobs:
       - name: Prepare image tags
         id: image
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
-        # https://github.com/nektos/act/pull/6193
+        # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/prepare-image-tags@7af9663ca0e30107a3358a2a169066c62b8aa5cf
         with:
           image: ghcr.io/${{ github.repository_owner }}/${{ matrix.component.name }}

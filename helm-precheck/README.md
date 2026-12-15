@@ -14,14 +14,23 @@ Env knobs, forwarded straight to the underlying tools: `HELM_LINT_EXTRA_ARGS`, `
 
 ## GitHub Actions
 
-The reusable `docker-buildx.yml` workflow runs this check automatically via the `.github/actions/helm-precheck` composite action. Pass the env knobs as workflow inputs:
+The reusable [lint workflow](../.github/workflows/prechecks.yml) runs the Helm precheck against the calling repository. To require lint to pass before building images, follow the [project build workflow guide](../docs/build.md).
+
+Each tool accepts an optional string input. The inputs default to empty and are forwarded to the container as environment variables.
+
+| Input | Environment variable |
+| --- | --- |
+| `helm-lint-extra-args` | `HELM_LINT_EXTRA_ARGS` |
+| `helm-template-extra-args` | `HELM_TEMPLATE_EXTRA_ARGS` |
+| `kubeconform-extra-args` | `KUBECONFORM_EXTRA_ARGS` |
 
 ```yaml
 jobs:
-  docker:
-    uses: Netcracker/platform-ci-toolkit/.github/workflows/docker-buildx.yml@<ref>
+  lint:
+    uses: Netcracker/platform-ci-toolkit/.github/workflows/prechecks.yml@<toolkit-ref>
+    permissions:
+      contents: read
     with:
-      config-path: .github/docker-build-config.json
       helm-template-extra-args: >-
         --api-versions gateway.networking.k8s.io/v1
         --api-versions networking.k8s.io/v1/Ingress

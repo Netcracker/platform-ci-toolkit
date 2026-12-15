@@ -1,0 +1,43 @@
+name: Skillcheck
+description: Validate configured Agent Skills in the checked-out workspace.
+inputs:
+  skill-paths:
+    description: Repository-relative skill or bundle directories, one per line
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SKILL_PATHS: ${{ inputs.skill-paths }}
+      run: |
+        set -euo pipefail
+        workspace=$(cd -- "$GITHUB_WORKSPACE" && pwd -P)
+        paths=()
+        while IFS= read -r path; do
+          path=${path%$'\r'}
+          [[ "$path" =~ [^[:space:]] ]] || continue
+          if [[ "$path" == /* ]] ||
+              ! IFS= read -r -d '' resolved < <(realpath -ez -- "$workspace/$path" 2>/dev/null) ||
+              [[ ! -d "$resolved" || ( "$resolved" != "$workspace" && "$resolved" != "$workspace/"* ) ]]; then
+            printf 'Invalid skill directory %q: expected a repository-relative directory inside the checkout\n' "$path" >&2
+            exit 1
+          fi
+          relative=${resolved#"$workspace"}
+          paths+=(".${relative}")
+        done <<< "$SKILL_PATHS"
+        if (( ${#paths[@]} == 0 )); then
+          echo 'No skill paths configured. Skipping skill validation.'
+          exit 0
+        fi
+
+        path_file=$(mktemp)
+        trap 'rm -f -- "$path_file"' EXIT
+        printf '%s\0' "${paths[@]}" > "$path_file"
+
+        docker buildx build \
+          --builder "$(docker context show)" \
+          --file "$GITHUB_ACTION_PATH/Dockerfile" \
+          --secret "id=skill_paths,src=$path_file" \
+          --no-cache --progress=plain --output type=cacheonly \
+          "$workspace"
