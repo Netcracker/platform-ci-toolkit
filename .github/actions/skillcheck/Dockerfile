@@ -1,4 +1,4 @@
-FROM ghcr.io/netcracker/skillcheck@sha256:121a0a2a86bf4de6ecfd852e8a17660727d7d1cc940108f42a1ee65598fcf4c2
+FROM ghcr.io/netcracker/skillcheck@sha256:0a6a8096304969f52bf8029dddd256ce1121fe47ffd30509883f83fb79c7c9c4
 
 WORKDIR /work
 RUN --mount=type=bind,target=/work \
