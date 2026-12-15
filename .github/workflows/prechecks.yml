@@ -23,23 +23,29 @@ permissions:
   contents: read
 
 jobs:
-  helm-precheck:
+  prechecks-skipped:
+    if: >-
+      ${{ github.event_name == 'release' ||
+          (github.event_name == 'push' &&
+            (github.event.deleted == true || startsWith(github.ref, 'refs/tags/'))) }}
     runs-on: ubuntu-latest
-    env:
-      SKIP_PRECHECKS: >-
-        ${{ github.event_name == 'release' ||
-            (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) }}
+    permissions: {}
     steps:
       - name: Record precheck bypass
-        if: env.SKIP_PRECHECKS == 'true'
-        run: echo 'Helm and skill validation skipped for a release or tag push.'
+        run: echo 'Helm and skill validation skipped for a release, tag push, or ref deletion.'
+
+  helm-precheck:
+    if: >-
+      ${{ github.event_name != 'release' &&
+          (github.event_name != 'push' ||
+            (github.event.deleted != true && !startsWith(github.ref, 'refs/tags/'))) }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Checkout
-        if: env.SKIP_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Helm precheck
-        if: env.SKIP_PRECHECKS != 'true' && (github.event_name != 'push' || github.event.deleted != true)
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d

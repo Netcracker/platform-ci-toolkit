@@ -50,7 +50,7 @@ The caller's concurrency group cancels older runs on the same development ref wh
 
 ## Release and tag push behavior
 
-Project Prechecks automatically bypasses Helm and skill validation on release events and tag pushes. The Helm job logs the bypass without checking out the repository, and the skillcheck job is skipped. Project Prechecks succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Branch and tag deletion pushes skip validation and component selection.
+Project Prechecks skips both validation jobs on release events, tag pushes, and branch or tag deletion pushes. The `prechecks-skipped` job logs the bypass and succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Buildx still skips component selection on deletion pushes.
 
 If your caller used the preview `skip` input, remove it when updating the toolkit pin.
 
