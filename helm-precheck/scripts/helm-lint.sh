@@ -18,9 +18,43 @@ set -euo pipefail
 # -ignore-missing-schemas stays on as a fallback for any other kind
 # kubeconform still doesn't know
 #
+# Every rendered profile, including its subcharts, is also checked for a
+# Role or ClusterRole with * in apiGroups, resources or verbs (see
+# rbac_wildcards_yq); any such rule fails the precheck.
+#
 # Env knobs: HELM_LINT_EXTRA_ARGS, HELM_TEMPLATE_EXTRA_ARGS, KUBECONFORM_EXTRA_ARGS.
 
 scan_dir="${1:-.}"
+
+# Prints one line per * item in apiGroups, resources or verbs of a Role or
+# ClusterRole in `helm template` output: the template it was rendered from
+# (helm's "# Source:" comment, which yq attaches to the document or to its
+# first key), the kind, the name, and the rule index and field. yq parses
+# the YAML itself, so any list style and anchors (explode) are handled.
+# An empty document (a template skipped by an if) still leaves its own
+# "# Source:" line; yq runs with --header-preprocess=false so it does not
+# merge such lines at the top of the file into the next document's comment.
+# * is matched with test(), not ==: yq treats * in an == string as a glob,
+# so `. == "*"` would match every value. The !!seq check and any_c stay in
+# separate selects: joined with `and`, yq still runs any_c on maps and errors.
+# shellcheck disable=SC2016
+rbac_wildcards_yq='
+explode(.)
+| select(.kind == "Role" or .kind == "ClusterRole")
+| ([head_comment, (.[] | key | head_comment)]
+   | map(select(test("^Source: ")))
+   | .[0] // "<unknown>"
+   | sub("^Source: ", "")) as $source
+| .kind as $kind
+| (.metadata.name // "<unknown>") as $name
+| (.rules // []) | to_entries | .[]
+| .key as $rule
+| .value | to_entries | .[]
+| select(.key == "apiGroups" or .key == "resources" or .key == "verbs")
+| select(.value | type == "!!seq")
+| select(.value | any_c(to_string | test("^[*]$")))
+| $source + ": kind=" + $kind + " name=" + $name + " field=rules[" + ($rule | to_string) + "]." + .key
+'
 
 if [ ! -d "${scan_dir}" ]; then
   echo "[platform-ci-toolkit] ${scan_dir} not found; skipping helm-lint"
@@ -45,6 +79,7 @@ printf '  %s\n' "${chart_dirs[@]}"
 
 rc=0
 chart_dir=""
+rbac_findings=""
 parent_dir=""
 grandparent_dir=""
 rendered_file=""
@@ -121,6 +156,21 @@ for chart_dir in "${chart_dirs[@]}"; do
       rm -f "${rendered_file}" "${err_file}"
       rc=1
       continue
+    fi
+
+    # Scans the rendered manifests, so a * coming from values, include or a
+    # helper is caught and the failing profile is named.
+    echo ""
+    echo "[platform-ci-toolkit] === RBAC wildcard check: ${chart_dir} (${profile_label}) ==="
+    if ! rbac_findings="$(yq e --header-preprocess=false "${rbac_wildcards_yq}" "${rendered_file}")"; then
+      echo "[platform-ci-toolkit] RBAC wildcard check failed to run for ${chart_dir} (${profile_label})"
+      rc=1
+    elif [ -n "${rbac_findings}" ]; then
+      echo "[platform-ci-toolkit] ${profile_label}: Role/ClusterRole rules with * in apiGroups, resources or verbs; list the exact values instead:"
+      printf '%s\n' "${rbac_findings}" | sed 's/^/  /'
+      rc=1
+    else
+      echo "[platform-ci-toolkit] No wildcards in Roles/ClusterRoles"
     fi
 
     # Vendored locally instead of kubeconform's `-schema-location default`

@@ -6,6 +6,7 @@
 
 ARG HELM_IMAGE=alpine/helm:4.3.3@sha256:13e3851111e121f6026f11acfc46417def4a7396afccb4e60c9e3701318083ac
 ARG KUBECONFORM_IMAGE=ghcr.io/yannh/kubeconform:v0.8.0@sha256:5103f6f5e89061728aad4ad5a250627dd0fc9b2a92eb876f3762677a4222f9e0
+ARG YQ_IMAGE=mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
 
 # kubeconform's `-schema-location default` is not a local catalog - it is an
 # alias for fetching each schema over HTTPS from
@@ -18,6 +19,7 @@ ARG GIT_IMAGE=alpine/git@sha256:54b33ed3a455c4905b9855e77c43cf235a2874d8839622b5
 
 FROM ${HELM_IMAGE} AS helm
 FROM ${KUBECONFORM_IMAGE} AS kubeconform
+FROM ${YQ_IMAGE} AS yq
 
 FROM ${GIT_IMAGE} AS k8s-schema
 # Sparse, shallow, blobless clone: only the one directory `-strict` mode
@@ -33,7 +35,7 @@ RUN git clone --filter=blob:none --no-checkout --depth 1 \
 FROM alpine@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 LABEL org.opencontainers.image.source="https://github.com/netcracker/platform-ci-toolkit"
-LABEL org.opencontainers.image.description="Standalone Helm chart precheck (helm lint + helm template + kubeconform)"
+LABEL org.opencontainers.image.description="Standalone Helm chart precheck (helm lint + helm template + kubeconform + RBAC wildcard check)"
 
 # bash: helm-lint.sh needs bash arrays/mapfile. findutils: GNU find, so -L
 # follows a symlinked starting path. coreutils: GNU mktemp - BusyBox's
@@ -44,6 +46,7 @@ RUN apk add --no-cache bash findutils coreutils
 COPY --from=helm /usr/bin/helm /usr/local/bin/helm
 COPY --from=kubeconform /kubeconform /usr/local/bin/kubeconform
 COPY --from=kubeconform /openapi2jsonschema /usr/local/bin/openapi2jsonschema
+COPY --from=yq /usr/bin/yq /usr/local/bin/yq
 COPY --from=k8s-schema /schema/master-standalone-strict /usr/share/kubernetes-json-schema/master-standalone-strict
 COPY --chmod=755 scripts/helm-lint.sh /usr/local/bin/helm-lint.sh
 
