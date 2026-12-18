@@ -3,7 +3,7 @@ description: Validate every Helm chart in the checked-out workspace (helm lint +
 inputs:
   image:
     description: Full Helm precheck image reference, including tag or digest. The image must provide /usr/local/bin/helm-lint.sh.
-    default: ghcr.io/netcracker/helm-precheck:main
+    default: ghcr.io/netcracker/helm-precheck:0.3.0
   helm-lint-extra-args:
     description: Extra arguments forwarded to `helm lint` (HELM_LINT_EXTRA_ARGS).
     default: ""

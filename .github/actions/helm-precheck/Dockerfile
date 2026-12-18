@@ -1,4 +1,4 @@
-ARG IMAGE=ghcr.io/netcracker/helm-precheck:main
+ARG IMAGE=ghcr.io/netcracker/helm-precheck:0.3.0
 FROM ${IMAGE}
 
 ARG WORKSPACE=/workspace
