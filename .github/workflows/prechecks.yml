@@ -48,7 +48,7 @@ jobs:
       - name: Helm precheck
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@0.3.0
         with:
           helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
           helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
@@ -68,6 +68,6 @@ jobs:
       - name: Validate skills
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@0.3.0
         with:
           skill-paths: ${{ inputs.skill-paths }}
