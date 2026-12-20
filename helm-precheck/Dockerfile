@@ -6,7 +6,7 @@
 
 ARG HELM_IMAGE=alpine/helm:4.3.3@sha256:13e3851111e121f6026f11acfc46417def4a7396afccb4e60c9e3701318083ac
 ARG KUBECONFORM_IMAGE=ghcr.io/yannh/kubeconform:v0.8.0@sha256:5103f6f5e89061728aad4ad5a250627dd0fc9b2a92eb876f3762677a4222f9e0
-ARG YQ_IMAGE=mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
+ARG YQ_IMAGE=mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b
 
 # kubeconform's `-schema-location default` is not a local catalog - it is an
 # alias for fetching each schema over HTTPS from
