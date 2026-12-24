@@ -201,6 +201,14 @@ APK_REPO=https://mirror.example.com/alpine
 MAVEN_REPO=https://mirror.example.com/maven
 ```
 
+To reuse these settings across projects, save the same values in `~/.config/act/build.env` and add the following line to your user profile (`~/.actrc`). Replace the example path with the absolute path to your file.
+
+```text
+--env-file /Users/alex/.config/act/build.env
+```
+
+With the workflow and build job selected in the project's `.actrc`, run `act` from the repository root. Developers and agents using that user profile pick up the file automatically. A project or command-line `--env-file` replaces the user profile's file for that run.
+
 For a single override on the command line, run:
 
 ```sh
