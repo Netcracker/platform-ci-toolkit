@@ -21,7 +21,7 @@ The toolkit SHALL provide a caller guide at `docs/docker-buildx.md` that covers 
 - **WHEN** a caller checks what will happen for a push, pull request, release, manual dispatch, or local `act` run
 - **THEN** the guide explains component selection, when build jobs are skipped, publishing and local loading, and the conditions for package version replacement
 - **AND** the guide explains image naming, tag rules, platforms, caching, and concurrency
-- **AND** the local instructions explain the default base ref, the `ACT_BASE_REF` override, and the per-component opt-out
+- **AND** the local instructions explain the default base ref, the `ACT_BASE_REF` and `LOCAL_BUILD_ALL` overrides, and the per-component opt-out
 
 #### Scenario: A caller customizes a local act run
 
@@ -55,8 +55,29 @@ The toolkit SHALL document the reusable workflow's `config-path` format in a ded
 
 - **WHEN** a caller reads the selection rules
 - **THEN** the reference explains that an all-components run selects every entry, while a diff-based run selects entries with a matching prefix or all entries if the config itself changed
-- **AND** it explains that `act` uses the working-tree diff and applies the opt-out after selection
+- **AND** it explains that `act` uses the working-tree diff by default, selects all configured components with `LOCAL_BUILD_ALL=true`, and applies the opt-out after either selection
 - **AND** it explains that GitHub Actions ignores `skip-local-build`
+
+### Requirement: Local Docker build argument overrides
+
+Under `act`, the reusable Buildx workflow SHALL forward the runner variables named in the comma-separated `LOCAL_BUILD_ARGS` list as Docker build arguments to each eligible component. The guide SHALL document both `--env` and `--env-file` usage.
+
+#### Scenario: A developer overrides and adds arguments
+
+- **WHEN** a component sets `APK_REPO` and `PG_VERSION` and the developer lists `APK_REPO,MAVEN_REPO`
+- **THEN** the local build receives the runner values for `APK_REPO` and `MAVEN_REPO` and the configured `PG_VERSION`
+- **AND** the overrides apply after either diff-based or all-component selection and respect `skip-local-build`
+
+#### Scenario: The list is absent or blank, or the build runs on GitHub Actions
+
+- **WHEN** the list is absent or blank under `act`, or the workflow runs on GitHub Actions
+- **THEN** each component retains its original build arguments
+
+#### Scenario: A developer supplies invalid overrides
+
+- **WHEN** a listed name is invalid, its variable is unset, or its value contains a line break
+- **THEN** preparation fails before image builds start
+- **AND** an explicitly empty single-line value is accepted as an empty argument when the list is otherwise valid
 
 ### Requirement: Per-component opt-out for act builds
 
@@ -71,6 +92,12 @@ The reusable Docker Buildx workflow SHALL accept an optional JSON boolean `skip-
 
 - **WHEN** an `act` run selects all components because the config file changed
 - **THEN** only components without a JSON boolean `true` flag get Docker build jobs
+
+#### Scenario: A caller explicitly selects all components locally
+
+- **WHEN** an `act` run sets `LOCAL_BUILD_ALL=true`
+- **THEN** the initial selection includes all configured components regardless of the working-tree diff
+- **AND** only components without a JSON boolean `true` flag get Docker build jobs
 
 #### Scenario: All selected components opt out
 
