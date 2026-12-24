@@ -82,7 +82,7 @@ For example, pass `.github/docker-build-config.json` as `config-path` for this f
 }
 ```
 
-An all-components run selects every entry. A diff-based run selects components with at least one matching `changeset` prefix. If the config file itself changed, every entry is selected. Under `act`, the workflow uses the working-tree diff and then removes entries with `"skip-local-build": true`. If no entries remain, the Docker build job is skipped.
+An all-components run selects every entry. A diff-based run selects components with at least one matching `changeset` prefix. If the config file itself changed, every entry is selected. Under `act`, the workflow uses the working-tree diff by default. Set `LOCAL_BUILD_ALL=true` to select every configured component. Both local modes then remove entries with `"skip-local-build": true`. If no entries remain, the Docker build job is skipped.
 
 ## When components build and publish
 
@@ -94,7 +94,7 @@ An all-components run selects every entry. A diff-based run selects components w
 | Release | All components. | GHCR. |
 | Manual dispatch | All components. | GHCR only with `publish_docker: true` and `dry-run: false`, except on refs starting with `refs/heads/dependabot`. |
 | Other caller events | All components. | Build only. |
-| `act` | Uses local changes, then removes components marked `skip-local-build: true`. | Local Docker daemon. |
+| `act` | Uses local changes by default or selects all configured components with `LOCAL_BUILD_ALL=true`. Both modes remove components marked `skip-local-build: true`. | Local Docker daemon. |
 
 On a branch or tag deletion push, the workflow skips checkout and component selection. Other runs check out the caller's repository and select components. If the selection is empty, the build matrix is skipped. Otherwise, each selected component gets its own build job, and a component failure does not cancel the other matrix jobs.
 
@@ -153,6 +153,18 @@ If the two `.actrc` files lack a setting or you want a different value for one r
 act workflow_dispatch --env ACT_BASE_REF=origin/develop
 ```
 
+For a caller that handles `push`, build every configured component eligible for local builds with this command.
+
+```sh
+act --env LOCAL_BUILD_ALL=true
+```
+
+If the caller uses manual dispatch, specify the event.
+
+```sh
+act workflow_dispatch --env LOCAL_BUILD_ALL=true
+```
+
 ### Override variables inside the runner
 
 Pass a one-off value with `--env NAME=value`. For several values, create a local env file such as `.act.env`:
@@ -179,6 +191,34 @@ act workflow_dispatch \
 
 The source path is on the Docker daemon host. The destination is inside the runner. Keep the Buildx directory writable for builder state even if the TOML file is mounted read-only. The workflow uses [Buildx's default config discovery](https://docs.docker.com/reference/cli/docker/buildx/create/#buildkitd-config) when it creates the builder.
 
+### Override Docker build arguments locally
+
+Set `LOCAL_BUILD_ARGS` to a comma-separated list of runner environment variable names. For example, put these values in a local `.act.env` file and run `act --env-file .act.env` from the caller repository root.
+
+```dotenv
+LOCAL_BUILD_ARGS=APK_REPO,MAVEN_REPO
+APK_REPO=https://mirror.example.com/alpine
+MAVEN_REPO=https://mirror.example.com/maven
+```
+
+To reuse these settings across projects, save the same values in `~/.config/act/build.env` and add the following line to your user profile (`~/.actrc`). Replace the example path with the absolute path to your file.
+
+```text
+--env-file /Users/alex/.config/act/build.env
+```
+
+With the workflow and build job selected in the project's `.actrc`, run `act` from the repository root. Developers and agents using that user profile pick up the file automatically. A project or command-line `--env-file` replaces the user profile's file for that run.
+
+For a single override on the command line, run:
+
+```sh
+act --env LOCAL_BUILD_ARGS=APK_REPO --env APK_REPO=https://mirror.example.com/alpine
+```
+
+Each selected local build receives the listed arguments under their original names. A local value replaces a matching component `build-args` entry or supplies a new argument. Other entries such as `PG_VERSION=18` keep their configured values. The Dockerfile must declare and use the corresponding `ARG`. Use only non-secret values because build arguments can appear in logs and image metadata.
+
+Use shell variable names and single-line values. Preparation fails if a listed variable is unset. An explicitly empty value overrides the argument with an empty string. A blank or omitted list preserves the component configuration. The list works with either local selection mode and has no effect on hosted builds.
+
 ### Choose the Docker daemon and runner socket
 
 Set `DOCKER_HOST` in the shell to select the daemon that starts `act` containers. Use `--container-daemon-socket` to select the socket that `act` mounts at `/var/run/docker.sock` inside the runner. For a local daemon listening on a custom Unix socket, replace the example path with your socket:
@@ -192,6 +232,6 @@ Here both settings target the same daemon, so the build and image load use the s
 
 ### What the local run does
 
-Local selection includes commits since the merge base with `origin/main`, staged and unstaged changes, and untracked files that Git does not ignore. Make sure the base ref exists locally. Set `ACT_BASE_REF` to compare against a different ref.
+By default, local selection includes commits since the merge base with `origin/main`, staged and unstaged changes, and untracked files that Git does not ignore. Make sure the base ref exists locally, or set `ACT_BASE_REF` to compare against a different local ref. With `LOCAL_BUILD_ALL=true`, the selector skips the diff and needs no base ref.
 
 The Helm precheck still runs. After selection, `skip-local-build` removes opted-out components. Buildx builds the remaining images for `linux/amd64` with layer caching disabled and loads them into the local Docker daemon using the `:local` tag. Local runs skip QEMU setup, GHCR login and publishing, extra tags, OCI label generation, and Docker build record uploads.

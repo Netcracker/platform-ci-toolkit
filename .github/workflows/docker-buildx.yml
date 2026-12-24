@@ -79,11 +79,17 @@ jobs:
         uses: Netcracker/platform-ci-toolkit/.github/actions/select-build-components@7af9663ca0e30107a3358a2a169066c62b8aa5cf
         with:
           config-path: ${{ inputs.config-path }}
-          mode: ${{ env.ACT == 'true' && 'working-tree' || github.event_name == 'pull_request' && 'pull-request' || env.DEV_PUSH == 'true' && 'push' || env.SELECT_MAIN_PUSH == 'true' && 'push-range' || 'all' }}
+          mode: >-
+            ${{ env.ACT == 'true' && env.LOCAL_BUILD_ALL == 'true' && 'all'
+              || env.ACT == 'true' && 'working-tree'
+              || github.event_name == 'pull_request' && 'pull-request'
+              || env.DEV_PUSH == 'true' && 'push'
+              || env.SELECT_MAIN_PUSH == 'true' && 'push-range'
+              || 'all' }}
           base-ref: ${{ env.ACT == 'true' && (env.ACT_BASE_REF || 'origin/main') || (env.SELECT_MAIN_PUSH == 'true' && github.event.before) || github.event.pull_request.base.sha }}
           head-ref: ${{ github.event.pull_request.head.sha }}
           default-base-ref: refs/remotes/origin/${{ github.event.repository.default_branch || 'main' }}
-      - name: Filter local build components
+      - name: Prepare local build components
         id: local-matrix
         if: env.ACT == 'true' && steps.matrix.outputs.components != ''
         shell: bash
@@ -91,7 +97,29 @@ jobs:
           COMPONENTS: ${{ steps.matrix.outputs.components }}
         run: |
           set -euo pipefail
-          components=$(jq -c 'map(select(.["skip-local-build"] != true))' <<< "$COMPONENTS")
+          components=$(jq -c '
+            def local_args:
+              ($ENV.LOCAL_BUILD_ARGS // "" | split(",") | map(gsub("^\\s+|\\s+$"; ""))) as $names
+              | reduce ($names[] | select(length > 0)) as $name ({};
+                  if ($name | test("^[A-Za-z_][A-Za-z0-9_]*$") | not) then
+                    error("Invalid name in LOCAL_BUILD_ARGS: \($name)")
+                  elif $ENV[$name] == null then
+                    error("LOCAL_BUILD_ARGS variable \($name) is unset")
+                  elif ($ENV[$name] | test("[\r\n]")) then
+                    error("LOCAL_BUILD_ARGS variable \($name) must be single-line")
+                  else .[$name] = $ENV[$name] end);
+
+            local_args as $overrides
+            | map(select(.["skip-local-build"] != true))
+            | if $overrides == {} then .
+              else
+                ($overrides | to_entries | map("\(.key)=\(.value)")) as $args
+                | map(.["build-args"] |= (
+                    (. // "" | split("\n") | map(select(length > 0) | select($overrides[split("=")[0]] == null)))
+                    + $args | join("\n")
+                  ))
+              end
+          ' <<< "$COMPONENTS")
           names=$(jq -r 'map(.name) | join(", ")' <<< "$components")
           printf 'Components to build locally: %s\n' "${names:-none}"
           printf 'components=%s\n' "$components" >> "$GITHUB_OUTPUT"
