@@ -15,7 +15,7 @@ ARG YQ_IMAGE=mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47
 # hangs instead of failing fast. Vendor the schema set this image's build
 # host can reach (GitHub Actions runners have open internet) so validation
 # never depends on reaching GitHub at lint time.
-ARG GIT_IMAGE=alpine/git@sha256:722ae3d0512ccb8e44e3385f97e1e5714300cc08948250181e9213711d4dd17e
+ARG GIT_IMAGE=alpine/git@sha256:371569fd240529c7c94ab1be9f61900536a674b1645b463c7789db60c567cb3f
 
 FROM ${HELM_IMAGE} AS helm
 FROM ${KUBECONFORM_IMAGE} AS kubeconform
