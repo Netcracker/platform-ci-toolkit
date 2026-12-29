@@ -15,10 +15,10 @@ if [[ ! "$image" =~ ^ghcr\.io/netcracker/linter(:[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,12
   exit 1
 fi
 
-temp_dir=$(mktemp -d)
-trap 'rm -rf -- "$temp_dir"' EXIT
-
 if [[ "${ACT:-}" == true ]]; then
+  temp_dir=$(mktemp -d)
+  trap 'rm -rf -- "$temp_dir"' EXIT
+
   scan_inputs="$temp_dir/scan-inputs"
   mkdir -- "$scan_inputs"
   changed_files="$scan_inputs/changed-files.json"
@@ -54,9 +54,7 @@ if [[ "${ACT:-}" == true ]]; then
     fi
   fi
   builder=$(docker context show)
-fi
 
-if [[ "${ACT:-}" == true ]]; then
   docker buildx build \
     --builder "$builder" \
     --platform linux/amd64 \
