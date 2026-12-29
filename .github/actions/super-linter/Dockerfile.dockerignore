@@ -1,0 +1,2 @@
+# Use the runner checkout even when the project's image build excludes files.
+# Keep .git available for Git-aware linters in normal clones.
