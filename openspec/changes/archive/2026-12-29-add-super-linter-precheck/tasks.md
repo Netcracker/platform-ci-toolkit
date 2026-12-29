@@ -15,14 +15,14 @@
 
 ## 3. Integrate GitHub
 
-- [ ] 3.1 Add the composite action using the common-linter image and wire native GitHub diff modes and `full_scan`. Verify push and PR comparisons, a manual full scan on the default branch, and detection of a failing file using `contents: read`.
+- [x] 3.1 Add the composite action using the common-linter image and wire native GitHub diff modes and `full_scan`. Verify push and PR comparisons, a manual full scan on the default branch, and detection of a failing file using `contents: read`.
 - [x] 3.2 Enable the Super-Linter job by default and forward `full_scan` with a default of `false`. Verify changed-file lint with both inputs omitted, suppression with `super-linter: false`, failure propagation, and bypass on releases, tag pushes, and ref deletions.
 - [x] 3.3 Document GitHub usage, including how pinned callers can pass `super-linter: false` when upgrading and how eligible jobs otherwise gain a lint gate. Cover the move into `.ci/`, filter precedence, and linked-worktree `act` usage. Verify the examples use the supported paths, inputs, and action reference. Mention that other CI systems, such as GitLab, can run the published image with their own checkout and scan settings.
 
 ## 4. Verify end to end
 
-- [ ] 4.1 Run the reusable workflow under `act` in a regular clone without `--bind` and in a linked worktree with Git metadata mounted. Verify file-based lint sees committed, staged, unstaged, and untracked changes while honoring project exclusions. Verify a deletion alone does not trigger file lint and a lint failure reaches the caller.
-- [ ] 4.2 Smoke-test an adopting caller on GitHub and confirm workflow validation, precheck failure propagation, and a successful bypass on a release or tag event. Request independent review of the implementation and rerun affected checks after fixes.
+- [x] 4.1 Run the reusable workflow under `act` in a regular clone without `--bind` and in a linked worktree with Git metadata mounted. Verify file-based lint sees committed, staged, unstaged, and untracked changes while honoring project exclusions. Verify a deletion alone does not trigger file lint and a lint failure reaches the caller.
+- [x] 4.2 Smoke-test an adopting caller on GitHub and confirm workflow validation, precheck failure propagation, and a successful bypass on a release or tag event. Request independent review of the implementation and rerun affected checks after fixes.
 
 ## Workflow follow-up
 
