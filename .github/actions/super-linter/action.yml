@@ -7,9 +7,6 @@ inputs:
   full_scan:
     description: Lint the full checkout instead of changed files.
     default: "false"
-  image:
-    description: Optional common-linter image pinned by digest. If empty, use the toolkit's published default image.
-    default: ""
 runs:
   using: composite
   steps:
@@ -19,6 +16,5 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         LINTER_WORKSPACE: ${{ inputs.workspace }}
         LINTER_FULL_SCAN: ${{ inputs.full_scan }}
-        LINTER_IMAGE: ${{ inputs.image }}
         LINTER_BASE_BRANCH: ${{ github.base_ref }}
       run: bash "$ACTION_PATH/run.sh"

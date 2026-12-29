@@ -50,12 +50,7 @@ if [[ "${ACT:-}" == true ]]; then
   builder=$(docker context show)
 fi
 
-# The reusable workflow forwards an empty string when callers omit the override.
-image=${LINTER_IMAGE:-ghcr.io/netcracker/linter@sha256:7fd42fe014aaaa5a05cbb2f0aaf304103fcf3a4bd619601ef476e050b7c79094}
-if [[ ! "$image" =~ ^[a-zA-Z0-9][a-zA-Z0-9./:_-]*@sha256:[0-9a-f]{64}$ ]]; then
-  echo 'The common-linter image reference must be pinned by digest' >&2
-  exit 1
-fi
+image=ghcr.io/netcracker/linter@sha256:7fd42fe014aaaa5a05cbb2f0aaf304103fcf3a4bd619601ef476e050b7c79094
 
 if [[ "${ACT:-}" == true ]]; then
   docker buildx build \
