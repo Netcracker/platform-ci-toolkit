@@ -29,7 +29,7 @@ jobs:
       config-path: .github/docker-build-config.json
 ```
 
-The lint job validates Helm charts in the project's checkout. Projects that also publish Agent Skills can add `skill-paths` to the lint job.
+The lint job validates Helm charts and runs Super-Linter on changed files in the project's checkout. Projects that also publish Agent Skills can add `skill-paths` to the lint job.
 
 ```yaml
   lint:
@@ -42,15 +42,19 @@ The lint job validates Helm charts in the project's checkout. Projects that also
         team skills
 ```
 
-Set one repository-relative skill or bundle directory per line. Paths can contain spaces. Project Prechecks ignores blank lines and skips skill validation when the input is omitted or blank. The Docker job waits for Project Prechecks and is skipped if either validation fails. See the [Helm precheck inputs](../helm-precheck/README.md#github-actions), the [skillcheck report and exit codes](../skill-validator/README.md#exit-codes), and the [Docker Buildx inputs](docker-buildx.md#workflow-inputs).
+Set one repository-relative skill or bundle directory per line. Paths can contain spaces. Project Prechecks ignores blank lines and skips skill validation when the input is omitted or blank. The Docker job waits for Project Prechecks and is skipped if any enabled validation fails. See the [Helm precheck inputs](../helm-precheck/README.md#github-actions), the [skillcheck report and exit codes](../skill-validator/README.md#exit-codes), and the [Docker Buildx inputs](docker-buildx.md#workflow-inputs).
 
 If the caller's `.actrc` selects the build workflow and Docker job, run `act` from the caller repository root. The Docker job's `needs: lint` includes the prechecks in the local run. See [project and user defaults](docker-buildx.md#project-and-user-defaults).
 
 The caller's concurrency group cancels older runs on the same development ref while they are still linting. Without it, an older push could finish lint after a newer push and publish over its tag. Use a distinct group from the one in the called Buildx workflow.
 
+## Super-Linter
+
+See the [Super-Linter guide](super-linter.md) for configuration, scan modes, and local runs with `act`.
+
 ## Release and tag push behavior
 
-Project Prechecks skips both validation jobs on release events, tag pushes, and branch or tag deletion pushes. The `prechecks-skipped` job logs the bypass and succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and any configured skill validation to pass. Buildx still skips component selection on deletion pushes.
+Project Prechecks skips validation on release events, tag pushes, and branch or tag deletion pushes. The `prechecks-skipped` job logs the bypass and succeeds, so Buildx can proceed with its usual `needs: lint` dependency. Other builds require Helm and all enabled lint and skill checks to pass. Buildx still skips component selection on deletion pushes.
 
 If your caller used the preview `skip` input, remove it when updating the toolkit pin.
 

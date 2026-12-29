@@ -13,6 +13,18 @@
   "automergeStrategy": "squash",
   "platformAutomerge": false,
   "rebaseWhen": "conflicted",
+  "customManagers": [
+    {
+      "description": "Update the common-linter image digest used by Project Prechecks",
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/prechecks.yml"],
+      "matchStrings": [
+        "PRECHECKS_SUPER_LINTER_IMAGE:[\\t ]+(?<depName>ghcr\\.io/netcracker/linter):(?<currentValue>main)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": ["Automerge non-major updates after all checks pass; major updates still need a manual review"],
