@@ -8,7 +8,7 @@ inputs:
     description: Lint the full checkout instead of changed files.
     default: "false"
   image:
-    description: Published common-linter image pinned by digest. If empty, build the bundled image locally.
+    description: Optional common-linter image pinned by digest. If empty, use the toolkit's published default image.
     default: ""
 runs:
   using: composite

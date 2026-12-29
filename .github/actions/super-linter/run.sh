@@ -10,14 +10,7 @@ case "$full_scan" in
 esac
 
 temp_dir=$(mktemp -d)
-local_image=
-cleanup() {
-  if [[ -n "$local_image" ]]; then
-    docker image rm "$local_image" >/dev/null 2>&1 || true
-  fi
-  rm -rf -- "$temp_dir"
-}
-trap cleanup EXIT
+trap 'rm -rf -- "$temp_dir"' EXIT
 
 if [[ "${ACT:-}" == true ]]; then
   scan_inputs="$temp_dir/scan-inputs"
@@ -57,21 +50,11 @@ if [[ "${ACT:-}" == true ]]; then
   builder=$(docker context show)
 fi
 
-image=${LINTER_IMAGE:-}
-if [[ -n "$image" ]]; then
-  if [[ ! "$image" =~ ^[a-zA-Z0-9][a-zA-Z0-9./:_-]*@sha256:[0-9a-f]{64}$ ]]; then
-    echo 'The common-linter image reference must be pinned by digest' >&2
-    exit 1
-  fi
-elif [[ "${ACT:-}" == true ]]; then
-  # The Docker builder resolves FROM by name, including locally built images.
-  local_image="platform-ci-toolkit/act-super-linter:${temp_dir##*.}"
-  docker buildx build --builder "$builder" --platform linux/amd64 \
-    --load --tag "$local_image" "$action_dir/../../../linter"
-  image=$local_image
-else
-  docker build --platform linux/amd64 --iidfile "$temp_dir/image-id" "$action_dir/../../../linter"
-  image=$(cat "$temp_dir/image-id")
+# The reusable workflow forwards an empty string when callers omit the override.
+image=${LINTER_IMAGE:-ghcr.io/netcracker/linter@sha256:7fd42fe014aaaa5a05cbb2f0aaf304103fcf3a4bd619601ef476e050b7c79094}
+if [[ ! "$image" =~ ^[a-zA-Z0-9][a-zA-Z0-9./:_-]*@sha256:[0-9a-f]{64}$ ]]; then
+  echo 'The common-linter image reference must be pinned by digest' >&2
+  exit 1
 fi
 
 if [[ "${ACT:-}" == true ]]; then
