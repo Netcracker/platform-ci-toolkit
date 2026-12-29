@@ -9,6 +9,12 @@ case "$full_scan" in
   *) echo 'full_scan must be true or false' >&2; exit 1 ;;
 esac
 
+image=${PRECHECKS_SUPER_LINTER_IMAGE:-}
+if [[ ! "$image" =~ ^ghcr\.io/netcracker/linter(:[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$ ]]; then
+  echo 'Project Prechecks must supply the digest-pinned common-linter image.' >&2
+  exit 1
+fi
+
 temp_dir=$(mktemp -d)
 trap 'rm -rf -- "$temp_dir"' EXIT
 
@@ -49,8 +55,6 @@ if [[ "${ACT:-}" == true ]]; then
   fi
   builder=$(docker context show)
 fi
-
-image=ghcr.io/netcracker/linter@sha256:7fd42fe014aaaa5a05cbb2f0aaf304103fcf3a4bd619601ef476e050b7c79094
 
 if [[ "${ACT:-}" == true ]]; then
   docker buildx build \
