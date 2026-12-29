@@ -1,0 +1,24 @@
+name: Common Super-Linter
+description: Run the common Super-Linter on a checked-out repository.
+inputs:
+  workspace:
+    description: Absolute path to the checked-out repository. Defaults to the workflow workspace.
+    default: ""
+  full_scan:
+    description: Lint the full checkout instead of changed files.
+    default: "false"
+  image:
+    description: Published common-linter image pinned by digest. If empty, build the bundled image locally.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Lint checkout
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        LINTER_WORKSPACE: ${{ inputs.workspace }}
+        LINTER_FULL_SCAN: ${{ inputs.full_scan }}
+        LINTER_IMAGE: ${{ inputs.image }}
+        LINTER_BASE_BRANCH: ${{ github.base_ref }}
+      run: bash "$ACTION_PATH/run.sh"
