@@ -8,10 +8,10 @@ description: "OpenSpec change workflow for agent sessions, re-pinned from the up
 # two different workflows at the same time.
 dependencies:
   apm:
-    - Fission-AI/OpenSpec/skills/openspec-propose#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-explore#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-apply-change#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-archive-change#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-update-change#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-verify-change#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
-    - Fission-AI/OpenSpec/skills/openspec-sync-specs#288182470c89874d098609396b98ce129ff4d4ab # v2.4.1
+    - Fission-AI/OpenSpec/skills/openspec-propose#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-explore#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-apply-change#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-archive-change#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-update-change#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-verify-change#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
+    - Fission-AI/OpenSpec/skills/openspec-sync-specs#4f28a56a994ddbcdd647c1639036ab8c8b6d62a6 # v2.4.2
