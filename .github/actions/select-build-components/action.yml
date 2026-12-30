@@ -66,15 +66,7 @@ runs:
               git diff --no-renames --name-only -z "${BASE_REF:-HEAD^1}...${HEAD_REF:-HEAD^2}" --
               ;;
             working-tree)
-              base_ref=${BASE_REF:-$DEFAULT_BASE_REF}
-              if ! base=$(git merge-base "$base_ref" HEAD); then
-                echo "Cannot find a merge base with $base_ref. Fetch it or specify another base-ref." >&2
-                exit 1
-              fi
-              git diff --no-renames --name-only -z "$base" HEAD --
-              git diff --cached --no-renames --name-only -z HEAD --
-              git diff --no-renames --name-only -z --
-              git ls-files --others --exclude-standard -z
+              bash "$ACTION_PATH/working-tree.sh" "${BASE_REF:-$DEFAULT_BASE_REF}"
               ;;
             *)
               echo "Unknown component selection mode: $MODE" >&2

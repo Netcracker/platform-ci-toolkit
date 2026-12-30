@@ -13,11 +13,57 @@
   "automergeStrategy": "squash",
   "platformAutomerge": false,
   "rebaseWhen": "conflicted",
+  "customManagers": [
+    {
+      "description": "Update the common-linter image digest used by Project Prechecks",
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/prechecks.yml"],
+      "matchStrings": [
+        "PRECHECKS_SUPER_LINTER_IMAGE:[\\t ]+(?<depName>ghcr\\.io/netcracker/platform-ci-toolkit-linter):(?<currentValue>main)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "description": "Update toolkit action pins from commits to their action files on main",
+      "customType": "regex",
+      "managerFilePatterns": [".github/workflows/prechecks.yml"],
+      "matchStrings": [
+        "(?m:^[\\t ]+(?:-[\\t ]+)?uses:[\\t ]+Netcracker/platform-ci-toolkit/\\.github/actions/(?<depName>[a-z0-9-]+)@(?<currentDigest>[a-f0-9]{40})[\\t ]+#[\\t ]+(?<currentValue>main)[\\t ]*\\r?$)"
+      ],
+      "datasourceTemplate": "custom.toolkit-action-commits",
+      "versioningTemplate": "exact"
+    }
+  ],
+  "customDatasources": {
+    "toolkit-action-commits": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/Netcracker/platform-ci-toolkit/commits?sha={{{currentValue}}}&path=.github%2Factions%2F{{{packageName}}}&per_page=1",
+      "transformTemplates": [
+        "{\"releases\": [$$[0].{\"version\": \"main\", \"digest\": sha, \"releaseTimestamp\": commit.committer.date}]}"
+      ]
+    }
+  },
   "packageRules": [
     {
       "description": ["Automerge non-major updates after all checks pass; major updates still need a manual review"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
       "automerge": true
+    },
+    {
+      "description": "Watch the shared actions directory for Super-Linter, which uses select-build-components/working-tree.sh",
+      "matchDatasources": ["custom.toolkit-action-commits"],
+      "matchPackageNames": ["super-linter"],
+      "registryUrls": [
+        "https://api.github.com/repos/Netcracker/platform-ci-toolkit/commits?sha=main&path=.github%2Factions&per_page=1"
+      ]
+    },
+    {
+      "description": "Use the custom toolkit action lookup for pins in Project Prechecks",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [".github/workflows/prechecks.yml"],
+      "matchPackageNames": ["Netcracker/platform-ci-toolkit"],
+      "matchCurrentValue": "main",
+      "enabled": false
     }
   ]
 }

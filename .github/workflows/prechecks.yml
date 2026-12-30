@@ -14,6 +14,14 @@ on:
         description: Extra arguments for kubeconform during the Helm precheck
         type: string
         default: ""
+      super-linter:
+        description: Run Super-Linter on eligible events
+        type: boolean
+        default: true
+      full_scan:
+        description: Lint the full checkout instead of changed files
+        type: boolean
+        default: false
       skill-paths:
         description: Repository-relative skill or bundle directories, one per line
         type: string
@@ -32,7 +40,7 @@ jobs:
     permissions: {}
     steps:
       - name: Record precheck bypass
-        run: echo 'Helm and skill validation skipped for a release, tag push, or ref deletion.'
+        run: echo 'Project prechecks skipped for a release, tag push, or ref deletion.'
 
   helm-precheck:
     if: >-
@@ -48,7 +56,7 @@ jobs:
       - name: Helm precheck
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d # main
         with:
           helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
           helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
@@ -68,6 +76,27 @@ jobs:
       - name: Validate skills
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d # main
         with:
           skill-paths: ${{ inputs.skill-paths }}
+
+  super-linter:
+    if: >-
+      ${{ inputs.super-linter && github.event_name != 'release' &&
+          (github.event_name != 'push' ||
+            (github.event.deleted != true && !startsWith(github.ref, 'refs/tags/'))) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Super-Linter
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/issues/6189
+        uses: Netcracker/platform-ci-toolkit/.github/actions/super-linter@a2b6908602ec392d5a55df72e0d4300de755c935 # main
+        env:
+          PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/platform-ci-toolkit-linter:main@sha256:833eed2ed00e54114ff33e016bd6b91030753dd18df6bab35419e35f1f0517f1
+        with:
+          full_scan: ${{ inputs.full_scan }}
