@@ -10,7 +10,7 @@ case "$full_scan" in
 esac
 
 image=${PRECHECKS_SUPER_LINTER_IMAGE:-}
-if [[ ! "$image" =~ ^ghcr\.io/netcracker/linter(:[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$ ]]; then
+if [[ ! "$image" =~ ^ghcr\.io/netcracker/(platform-ci-toolkit-)?linter(:[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$ ]]; then
   echo 'Project Prechecks must supply the digest-pinned common-linter image.' >&2
   exit 1
 fi
