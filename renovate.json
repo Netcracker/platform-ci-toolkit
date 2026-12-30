@@ -19,7 +19,7 @@
       "customType": "regex",
       "managerFilePatterns": [".github/workflows/prechecks.yml"],
       "matchStrings": [
-        "PRECHECKS_SUPER_LINTER_IMAGE:[\\t ]+(?<depName>ghcr\\.io/netcracker/linter):(?<currentValue>main)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "PRECHECKS_SUPER_LINTER_IMAGE:[\\t ]+(?<depName>ghcr\\.io/netcracker/platform-ci-toolkit-linter):(?<currentValue>main)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
