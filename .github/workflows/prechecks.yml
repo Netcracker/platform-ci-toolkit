@@ -95,6 +95,6 @@ jobs:
       - name: Super-Linter
         uses: Netcracker/platform-ci-toolkit/.github/actions/super-linter@b9f08a9434455f42ec47f12a8ae8ec0e3276c175
         env:
-          PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/linter:main@sha256:7fd42fe014aaaa5a05cbb2f0aaf304103fcf3a4bd619601ef476e050b7c79094
+          PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/linter:main@sha256:d99f9ceda3afe4d2781b89c1df150a4c82c48bf40dbba32b9539053f4c0c5b84
         with:
           full_scan: ${{ inputs.full_scan }}
