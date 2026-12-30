@@ -56,7 +56,7 @@ jobs:
       - name: Helm precheck
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/helm-precheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d # main
         with:
           helm-lint-extra-args: ${{ inputs.helm-lint-extra-args }}
           helm-template-extra-args: ${{ inputs.helm-template-extra-args }}
@@ -76,7 +76,7 @@ jobs:
       - name: Validate skills
         # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
         # https://github.com/nektos/act/issues/6189
-        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d
+        uses: Netcracker/platform-ci-toolkit/.github/actions/skillcheck@3031b9d7a48cb3439d0c982342ecfa7e4715e23d # main
         with:
           skill-paths: ${{ inputs.skill-paths }}
 
@@ -93,7 +93,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Super-Linter
-        uses: Netcracker/platform-ci-toolkit/.github/actions/super-linter@a2b6908602ec392d5a55df72e0d4300de755c935
+        # TODO: Use $/ once a released act version resolves it from the called workflow's commit.
+        # https://github.com/nektos/act/issues/6189
+        uses: Netcracker/platform-ci-toolkit/.github/actions/super-linter@a2b6908602ec392d5a55df72e0d4300de755c935 # main
         env:
           PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/platform-ci-toolkit-linter:main@sha256:833eed2ed00e54114ff33e016bd6b91030753dd18df6bab35419e35f1f0517f1
         with:
