@@ -97,6 +97,6 @@ jobs:
         # https://github.com/nektos/act/issues/6189
         uses: Netcracker/platform-ci-toolkit/.github/actions/super-linter@a2b6908602ec392d5a55df72e0d4300de755c935 # main
         env:
-          PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/platform-ci-toolkit-linter:main@sha256:5f5f02e155ed614dc02181776a1a3898b88766a134bba5da9f1ec63f8e6fd3ae
+          PRECHECKS_SUPER_LINTER_IMAGE: ghcr.io/netcracker/platform-ci-toolkit-linter:main@sha256:1f88c01f7a6d12c8459a329abcf1f7d45d22d722604763bcaed49ab044d5d00c
         with:
           full_scan: ${{ inputs.full_scan }}
