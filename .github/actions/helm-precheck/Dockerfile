@@ -1,4 +1,4 @@
-ARG IMAGE=ghcr.io/netcracker/helm-precheck:main@sha256:8adb8f4f2d06c955b9b7aac37bab1e852f4e22bb90da1af3003edad555f634f6
+ARG IMAGE=ghcr.io/netcracker/helm-precheck:main@sha256:3a25af7cb5abbee5be533bee2fe7808363aff7e295f309e0267251106de8ad5c
 FROM ${IMAGE}
 
 ARG WORKSPACE=/workspace
